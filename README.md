@@ -1,0 +1,163 @@
+<div align="center">
+
+# 🧡 Swiggy Campus Squad
+
+**Split hostel delivery fees, discover AI-curated budget combos, and track group orders to your campus gate.**
+
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Groq](https://img.shields.io/badge/Groq-Llama_3.1_8B-F55036?style=for-the-badge)](https://groq.com/)
+[![Mobile First](https://img.shields.io/badge/Mobile_First-390px–430px-FC8019?style=for-the-badge)](#)
+
+[**Live Demo (GitHub Pages)**](https://omkar-narsale.github.io/swiggy-campus-squad/) · [**60s Demo Script**](#-60-second-hackathon-demo-script) · [**Setup Guide**](#-local-setup)
+
+</div>
+
+---
+
+## ✨ Why Swiggy Campus Squad?
+
+College students ordering solo from hostels pay a flat **₹40 delivery fee** on every order. **Swiggy Campus Squad** turns hostel cravings into a 1-tap group experience:
+
+| Feature | Tab | What It Solves |
+| :--- | :--- | :--- |
+| **Hostel Group Cart** | `Squad` | Generate a 6-char squad code, let friends add items to one shared cart, and split the ₹40 delivery fee equally (**save ₹30/person** in a 4-person squad). |
+| **AI Budget Meal Finder** | `Budget AI` | Set a budget (`₹80–₹400`), pick mood chips (`Spicy`, `Healthy`, `Late-night`, `Filling`, `Sweet`), toggle Veg-Only, and get 3 budget-validated combos via **Groq Llama 3.1 8B Instant** (with zero-failure local fallback). |
+| **Campus Drop Tracker** | `Track` | Live 4-stage order timeline (`Placed → Preparing → Out for Delivery → Arrived at Drop Point`) auto-advancing every 5s with a countdown ETA, pickup slot, and **Picked up** confirmation. |
+
+---
+
+## 🗺️ Interactive User Flow
+
+```mermaid
+flowchart LR
+    A["Squad Tab"] -->|"Start Order / Join with Code"| B["Simulate 3 Friends"]
+    B -->|"Add Items per Member"| C["Split ₹40 Fee & See Savings"]
+    D["Budget AI Tab"] -->|"Budget + Mood + Veg Filter"| E["Groq Llama 3.1 / Local Engine"]
+    E -->|"Add to Squad Cart"| C
+    C -->|"Place Squad Order"| F["Track Tab (5s Auto-Stages)"]
+    F -->|"Arrived at Drop Point"| G["Picked Up!"]
+```
+
+---
+
+## 💰 Delivery Split Math
+
+| Squad Size | Solo Delivery Fee | Squad Split Fee | Saved Per Student |
+| :---: | :---: | :---: | :---: |
+| 1 student | ₹40 | ₹40 | ₹0 |
+| 2 students | ₹40 each | ₹20 each | **₹20 saved** |
+| 3 students | ₹40 each | ₹13.33 each | **₹26.67 saved** |
+| 4 students | ₹40 each | ₹10 each | **₹30 saved** |
+
+---
+
+## 🤖 Budget AI Pipeline
+
+```mermaid
+sequenceDiagram
+    participant U as Student UI
+    participant F as filterMenusForBudget()
+    participant G as Groq (llama-3.1-8b-instant)
+    participant L as Local Rule Engine
+
+    U->>F: budget (₹80–₹400), moods, vegOnly
+    F-->>U: Filtered campus menu JSON
+    alt VITE_GROQ_API_KEY configured
+        U->>G: Request 3 JSON combos <= budget
+        G-->>U: Combos JSON -> validateCombos()
+    else No key or API failure
+        U->>L: Score & combine items by mood + budget
+        L-->>U: 3 guaranteed combos <= budget
+    end
+```
+
+<details>
+<summary><strong>🎬 60-Second Hackathon Demo Script (Click to expand)</strong></summary>
+
+1. **0:00–0:10 — Setup & Start Squad (`Squad` tab)**
+   > *"Students in hostels pay ₹40 delivery each when ordering solo. With Swiggy Campus Squad, I pick Biryani Blues, select Hostel Gate B as our drop point, and tap Start Squad Order to generate a 6-character code."*
+2. **0:10–0:22 — Friends Join & Savings Highlight**
+   > *"I share the code — let's tap Simulate 3 Friends Joining. Aarav, Priya, and Rohan appear with their items grouped by member. I add a Veg Subz Dum Biryani for myself. Immediately, the green banner shows: Each of you saved ₹30 vs ordering solo because the ₹40 fee splits to ₹10 each."*
+3. **0:22–0:38 — AI Budget Meal Finder (`Budget AI` tab)**
+   > *"Not sure what fits your pocket? In Budget AI, I slide my budget to ₹180, tap Spicy and Late-night, and hit Find 3 Combos. Groq Llama 3.1 (or our instant local fallback) returns 3 validated combos under ₹180 with one-line reasons and an Add to Squad Cart button."*
+4. **0:38–0:60 — Place Order & Drop Point Tracker (`Track` tab)**
+   > *"Back in Squad, I tap Place Squad Order. We land on the Campus Drop Point Tracker showing Hostel Gate B, our pickup slot, and live 5-second stage updates from Placed → Preparing → Out for Delivery → Arrived at Hostel Gate B. Once arrived, tapping Picked up completes the squad order!"*
+
+</details>
+
+<details>
+<summary><strong>🍽️ Included Campus Restaurants & Menu Coverage (6 Spots)</strong></summary>
+
+- **Chai Point** (`0.4 km`) — Ginger Masala Chai Flask, Bun Maska Jam, Punjabi Samosa, Chicken Keema Puff, Honey Lemon Green Tea, Banana Walnut Cake Slice
+- **Biryani Blues** (`0.9 km`) — Hyderabadi Chicken Dum Biryani, Paneer 65 Biryani Bowl, Egg Masala Biryani, Veg Subz Dum Biryani, Double Ka Meetha, Chicken Seekh Kebab
+- **Burger Hub** (`0.6 km`) — Crispy Aloo Tikki Burger, Fiery Peri-Peri Chicken Burger, Double Cheese Paneer Burger, Masala Fries, Oreo Brownie Thick Shake
+- **South Spice** (`0.3 km`) — Ghee Karam Masala Dosa, Steamed Idli Vada Combo, Podi Button Idli, Chicken Pepper Roast & Parotta, Filter Coffee Flask, Ragi Malt & Pineapple Kesari
+- **Maggi Junction** (`0.2 km`) — Tadka Cheese Maggi, Egg Bhurji Maggi Bowl, Steamed Chicken Momos, Tandoori Paneer Kathi Roll, Cold Milo Shake, Chilli Garlic Veg Noodles
+- **Healthy Bowl** (`0.8 km`) — Grilled Chicken Herb Quinoa Bowl, Peri-Peri Paneer Protein Salad, Rajma Chawal Fit Box, Peanut Butter Banana Smoothie, Boiled Egg & Avocado Toast, Dark Chocolate Berry Chia Cup
+
+</details>
+
+<details>
+<summary><strong>📁 Project Structure</strong></summary>
+
+```text
+.github/workflows/deploy.yml  # Auto-deploy to GitHub Pages on push to main
+src/
+├── components/
+│   ├── Layout.jsx            # Mobile-first 430px shell, header & bottom tab bar
+│   ├── Toast.jsx             # Floating toast notifications
+│   └── VegBadge.jsx          # FSSAI Veg / Non-Veg indicator
+├── context/
+│   └── CartContext.jsx       # Squad state, split-fee math, order timer & actions
+├── data/
+│   └── restaurants.json      # 6 campus restaurants with tagged menu items
+├── lib/
+│   ├── groq.js               # Groq Llama 3.1 integration + local fallback engine
+│   └── utils.js              # Drop points & rupee formatting helpers
+├── pages/
+│   ├── Squad.jsx             # Hostel Group Cart
+│   ├── BudgetAI.jsx          # AI Budget Meal Finder
+│   └── Track.jsx             # Campus Drop Point Tracker
+├── App.jsx
+├── index.css
+└── main.jsx
+```
+
+</details>
+
+---
+
+## 🚀 Local Setup
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/Omkar-narsale/swiggy-campus-squad.git
+cd swiggy-campus-squad
+
+# 2. Install dependencies
+npm install
+
+# 3. (Optional) Add your Groq API key for live Llama 3.1 recommendations
+cp .env.example .env
+# Edit .env and set VITE_GROQ_API_KEY=gsk_...
+
+# 4. Run the dev server
+npm run dev
+```
+
+> **Zero-breakage Guarantee:** If `.env` or `VITE_GROQ_API_KEY` is omitted, **Budget AI** seamlessly uses the built-in local rule-based recommender.
+
+---
+
+## 🌐 Interactive GitHub Pages Deployment
+
+This repo includes [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) to automatically build and host the live interactive app at:
+
+`https://omkar-narsale.github.io/swiggy-campus-squad/`
+
+To activate it once in your GitHub repository:
+1. Open **Settings → Pages** in GitHub.
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Push to `main` (or run the workflow manually from the **Actions** tab).

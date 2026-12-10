@@ -1,0 +1,531 @@
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import restaurants from '../data/restaurants.json'
+
+const CartContext = createContext(null)
+
+const SIMULATED_FRIENDS = ['Aarav', 'Priya', 'Rohan']
+
+const DELIVERY_FEE = 40
+const STAGE_DURATION_SEC = 5
+const TOTAL_STAGES = 4 // 0: Placed, 1: Preparing, 2: Out for Delivery, 3: Arrived
+
+function generateSquadCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  let code = ''
+  for (let i = 0; i < 6; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)]
+  }
+  return code
+}
+
+function formatPickupSlot(date) {
+  const start = new Date(date.getTime() + 15 * 60 * 1000)
+  const end = new Date(date.getTime() + 25 * 60 * 1000)
+  const fmt = (d) =>
+    d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  return `${fmt(start)} – ${fmt(end)}`
+}
+
+function pickFriendItems(restaurant, friendIndex) {
+  if (!restaurant?.items?.length) return []
+  const menu = restaurant.items
+  const primary = menu[(friendIndex + 1) % menu.length]
+  const secondary = menu[(friendIndex + 3) % menu.length]
+  const items = [{ ...primary, qty: 1 }]
+  if (secondary && secondary.id !== primary.id && friendIndex % 2 === 0) {
+    items.push({ ...secondary, qty: 1 })
+  }
+  return items.map((item) => ({
+    id: item.id,
+    name: item.name,
+    price: item.price,
+    isVeg: item.isVeg,
+    qty: item.qty,
+  }))
+}
+
+export function CartProvider({ children }) {
+  const [squad, setSquad] = useState(null)
+  const [activeMemberId, setActiveMemberId] = useState(null)
+  const [order, setOrder] = useState(null)
+  const [toast, setToast] = useState(null)
+
+  const showToast = (message, action = null) => {
+    setToast({ id: Date.now(), message, action })
+  }
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 3200)
+    return () => clearTimeout(timer)
+  }, [toast])
+
+  const orderId = order?.id
+  const orderPickedUp = order?.pickedUp
+  const orderStageIndex = order?.stageIndex
+
+  // Auto-advance active order every 5 seconds with 1s ETA countdown tick
+  useEffect(() => {
+    if (!orderId || orderPickedUp || orderStageIndex >= TOTAL_STAGES - 1) {
+      return
+    }
+
+    const interval = setInterval(() => {
+      setOrder((prev) => {
+        if (!prev || prev.pickedUp) return prev
+        const nextRemaining = Math.max(0, prev.secondsRemaining - 1)
+        const totalDuration = STAGE_DURATION_SEC * (TOTAL_STAGES - 1)
+        const elapsed = totalDuration - nextRemaining
+        const nextStage = Math.min(
+          TOTAL_STAGES - 1,
+          Math.floor(elapsed / STAGE_DURATION_SEC)
+        )
+        return {
+          ...prev,
+          secondsRemaining: nextRemaining,
+          stageIndex: nextStage,
+        }
+      })
+    }, 1000)
+
+    return () => clearInterval(interval)
+  }, [orderId, orderPickedUp, orderStageIndex])
+
+  const selectedRestaurant = useMemo(() => {
+    if (!squad) return null
+    return restaurants.find((r) => r.id === squad.restaurantId) || null
+  }, [squad])
+
+  const startSquad = ({
+    restaurantId,
+    dropPoint = 'Hostel Gate B',
+    hostName = 'You',
+  }) => {
+    const cleanName = hostName.trim() || 'You'
+    const hostId = 'member-host'
+    const code = generateSquadCode()
+
+    setSquad({
+      code,
+      restaurantId,
+      dropPoint,
+      friendsSimulated: false,
+      members: [
+        {
+          id: hostId,
+          name: cleanName,
+          isHost: true,
+          items: [],
+        },
+      ],
+    })
+    setActiveMemberId(hostId)
+    showToast(`Squad ${code} started! Share code or simulate friends.`)
+    return code
+  }
+
+  const joinSquad = ({
+    code,
+    displayName,
+    restaurantId = restaurants[1].id,
+    dropPoint = 'Hostel Gate B',
+    withSimulatedFriends = true,
+  }) => {
+    const cleanCode = (code || '').trim().toUpperCase() || generateSquadCode()
+    const cleanName = (displayName || '').trim() || 'You'
+    const rest =
+      restaurants.find((r) => r.id === restaurantId) || restaurants[0]
+
+    // If joining an already-active squad with the same code, add member to it
+    if (squad && squad.code === cleanCode) {
+      const existing = squad.members.find(
+        (m) => m.name.toLowerCase() === cleanName.toLowerCase()
+      )
+      if (existing) {
+        setActiveMemberId(existing.id)
+        showToast(`Switched active shopper to ${existing.name}.`)
+        return
+      }
+      const newMemberId = `member-${Date.now()}`
+      setSquad((prev) => ({
+        ...prev,
+        members: [
+          ...prev.members,
+          { id: newMemberId, name: cleanName, isHost: false, items: [] },
+        ],
+      }))
+      setActiveMemberId(newMemberId)
+      showToast(`${cleanName} joined Squad ${cleanCode}!`)
+      return
+    }
+
+    // Joining a simulated existing squad (pre-filled with 3 friends)
+    const userId = 'member-you'
+    const friendMembers = withSimulatedFriends
+      ? SIMULATED_FRIENDS.map((friendName, idx) => ({
+          id: `friend-${idx}`,
+          name: friendName,
+          isHost: idx === 0,
+          items: pickFriendItems(rest, idx),
+        }))
+      : []
+
+    setSquad({
+      code: cleanCode,
+      restaurantId: rest.id,
+      dropPoint,
+      friendsSimulated: withSimulatedFriends,
+      members: [
+        ...friendMembers,
+        {
+          id: userId,
+          name: cleanName,
+          isHost: !withSimulatedFriends,
+          items: [],
+        },
+      ],
+    })
+    setActiveMemberId(userId)
+    showToast(
+      withSimulatedFriends
+        ? `Joined ${cleanCode} with ${SIMULATED_FRIENDS.length} friends!`
+        : `Joined Squad ${cleanCode}!`
+    )
+  }
+
+  const simulateFriendsJoin = () => {
+    if (!squad) return
+    const rest = restaurants.find((r) => r.id === squad.restaurantId)
+    if (!rest) return
+
+    setSquad((prev) => {
+      if (!prev) return prev
+      const existingNames = new Set(
+        prev.members.map((m) => m.name.toLowerCase())
+      )
+      const newFriends = SIMULATED_FRIENDS.filter(
+        (name) => !existingNames.has(name.toLowerCase())
+      ).map((name, idx) => ({
+        id: `friend-${Date.now()}-${idx}`,
+        name,
+        isHost: false,
+        items: pickFriendItems(rest, idx),
+      }))
+
+      if (newFriends.length === 0) return prev
+
+      return {
+        ...prev,
+        friendsSimulated: true,
+        members: [...prev.members, ...newFriends],
+      }
+    })
+    showToast('Aarav, Priya & Rohan joined your squad!')
+  }
+
+  const updateDropPoint = (dropPoint) => {
+    setSquad((prev) => (prev ? { ...prev, dropPoint } : prev))
+  }
+
+  const changeRestaurant = (restaurantId) => {
+    const rest = restaurants.find((r) => r.id === restaurantId)
+    if (!rest) return
+    setSquad((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        restaurantId,
+        members: prev.members.map((m, idx) => ({
+          ...m,
+          items:
+            m.id.startsWith('friend-') && prev.friendsSimulated
+              ? pickFriendItems(rest, idx)
+              : [],
+        })),
+      }
+    })
+    showToast(`Switched restaurant to ${rest.name}`)
+  }
+
+  const addItem = (item, targetMemberId = activeMemberId) => {
+    if (!squad) return
+    const memberId = targetMemberId || squad.members[0]?.id
+    if (!memberId) return
+
+    setSquad((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        members: prev.members.map((member) => {
+          if (member.id !== memberId) return member
+          const existing = member.items.find((i) => i.id === item.id)
+          if (existing) {
+            return {
+              ...member,
+              items: member.items.map((i) =>
+                i.id === item.id ? { ...i, qty: i.qty + 1 } : i
+              ),
+            }
+          }
+          return {
+            ...member,
+            items: [
+              ...member.items,
+              {
+                id: item.id,
+                name: item.name,
+                price: item.price,
+                isVeg: item.isVeg,
+                qty: 1,
+              },
+            ],
+          }
+        }),
+      }
+    })
+  }
+
+  const updateItemQty = (memberId, itemId, delta) => {
+    setSquad((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        members: prev.members.map((member) => {
+          if (member.id !== memberId) return member
+          return {
+            ...member,
+            items: member.items
+              .map((i) => (i.id === itemId ? { ...i, qty: i.qty + delta } : i))
+              .filter((i) => i.qty > 0),
+          }
+        }),
+      }
+    })
+  }
+
+  const addComboToSquad = (combo, onNavigateToSquad) => {
+    const rest = restaurants.find((r) => r.id === combo.restaurantId)
+    if (!rest) return
+
+    const comboItems = combo.items.map((i) => ({
+      id: i.id,
+      name: i.name,
+      price: i.price,
+      isVeg: i.isVeg,
+      qty: 1,
+    }))
+
+    if (!squad) {
+      const code = generateSquadCode()
+      const hostId = 'member-host'
+      setSquad({
+        code,
+        restaurantId: rest.id,
+        dropPoint: 'Hostel Gate B',
+        friendsSimulated: false,
+        members: [
+          {
+            id: hostId,
+            name: 'You',
+            isHost: true,
+            items: comboItems,
+          },
+        ],
+      })
+      setActiveMemberId(hostId)
+      showToast(
+        `Started Squad ${code} at ${rest.name} with your combo!`,
+        onNavigateToSquad
+          ? { label: 'Open Squad', onClick: onNavigateToSquad }
+          : null
+      )
+      return
+    }
+
+    const targetId = activeMemberId || squad.members[0]?.id
+
+    if (squad.restaurantId !== rest.id) {
+      // Switch squad to the combo's restaurant cleanly
+      setSquad((prev) => {
+        if (!prev) return prev
+        return {
+          ...prev,
+          restaurantId: rest.id,
+          members: prev.members.map((m, idx) => {
+            if (m.id === targetId) {
+              return { ...m, items: comboItems }
+            }
+            if (m.id.startsWith('friend-') && prev.friendsSimulated) {
+              return { ...m, items: pickFriendItems(rest, idx) }
+            }
+            return { ...m, items: [] }
+          }),
+        }
+      })
+      showToast(
+        `Switched Squad to ${rest.name} & added combo!`,
+        onNavigateToSquad
+          ? { label: 'View Cart', onClick: onNavigateToSquad }
+          : null
+      )
+      return
+    }
+
+    // Same restaurant: merge items into active member
+    setSquad((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        members: prev.members.map((member) => {
+          if (member.id !== targetId) return member
+          const updatedItems = [...member.items]
+          for (const newItem of comboItems) {
+            const idx = updatedItems.findIndex((i) => i.id === newItem.id)
+            if (idx >= 0) {
+              updatedItems[idx] = {
+                ...updatedItems[idx],
+                qty: updatedItems[idx].qty + 1,
+              }
+            } else {
+              updatedItems.push(newItem)
+            }
+          }
+          return { ...member, items: updatedItems }
+        }),
+      }
+    })
+
+    showToast(
+      `Added ${rest.name} combo to your Squad Cart!`,
+      onNavigateToSquad
+        ? { label: 'View Cart', onClick: onNavigateToSquad }
+        : null
+    )
+  }
+
+  const bill = useMemo(() => {
+    if (!squad) {
+      return {
+        itemsTotal: 0,
+        deliveryFee: DELIVERY_FEE,
+        memberCount: 0,
+        splitDeliveryFee: DELIVERY_FEE,
+        perPersonAverage: 0,
+        grandTotal: 0,
+        soloFee: DELIVERY_FEE,
+        savingsPerPerson: 0,
+        totalItemsCount: 0,
+      }
+    }
+
+    const memberCount = Math.max(1, squad.members.length)
+    const itemsTotal = squad.members.reduce(
+      (sum, m) =>
+        sum + m.items.reduce((mSum, item) => mSum + item.price * item.qty, 0),
+      0
+    )
+    const totalItemsCount = squad.members.reduce(
+      (sum, m) => sum + m.items.reduce((mSum, item) => mSum + item.qty, 0),
+      0
+    )
+    const splitDeliveryFee = DELIVERY_FEE / memberCount
+    const grandTotal = itemsTotal > 0 ? itemsTotal + DELIVERY_FEE : 0
+    const perPersonAverage = itemsTotal > 0 ? grandTotal / memberCount : 0
+    const savingsPerPerson = DELIVERY_FEE - splitDeliveryFee
+
+    return {
+      itemsTotal,
+      deliveryFee: DELIVERY_FEE,
+      memberCount,
+      splitDeliveryFee,
+      perPersonAverage,
+      grandTotal,
+      soloFee: DELIVERY_FEE,
+      savingsPerPerson,
+      totalItemsCount,
+    }
+  }, [squad])
+
+  const placeSquadOrder = () => {
+    if (!squad || !selectedRestaurant || bill.totalItemsCount === 0) return false
+    const now = new Date()
+    const totalDuration = STAGE_DURATION_SEC * (TOTAL_STAGES - 1)
+
+    setOrder({
+      id: `ORD-${squad.code}`,
+      squadCode: squad.code,
+      restaurant: selectedRestaurant,
+      dropPoint: squad.dropPoint,
+      pickupSlot: formatPickupSlot(now),
+      placedAt: now.toLocaleTimeString([], {
+        hour: 'numeric',
+        minute: '2-digit',
+      }),
+      members: squad.members.map((m) => ({
+        ...m,
+        subtotal: m.items.reduce((s, i) => s + i.price * i.qty, 0),
+      })),
+      bill: { ...bill },
+      stageIndex: 0,
+      secondsRemaining: totalDuration,
+      totalDuration,
+      pickedUp: false,
+    })
+
+    setSquad(null)
+    setActiveMemberId(null)
+    showToast('Squad order placed! Live tracking started.')
+    return true
+  }
+
+  const markPickedUp = () => {
+    setOrder((prev) =>
+      prev
+        ? { ...prev, pickedUp: true, stageIndex: TOTAL_STAGES - 1, secondsRemaining: 0 }
+        : prev
+    )
+    showToast('Order picked up! Enjoy your meal with the squad.')
+  }
+
+  const resetOrder = () => {
+    setOrder(null)
+  }
+
+  const leaveSquad = () => {
+    setSquad(null)
+    setActiveMemberId(null)
+  }
+
+  const value = {
+    restaurants,
+    squad,
+    selectedRestaurant,
+    activeMemberId,
+    setActiveMemberId,
+    bill,
+    order,
+    toast,
+    dismissToast: () => setToast(null),
+    showToast,
+    startSquad,
+    joinSquad,
+    simulateFriendsJoin,
+    updateDropPoint,
+    changeRestaurant,
+    addItem,
+    updateItemQty,
+    addComboToSquad,
+    placeSquadOrder,
+    markPickedUp,
+    resetOrder,
+    leaveSquad,
+  }
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext)
+  if (!ctx) throw new Error('useCart must be used within CartProvider')
+  return ctx
+}

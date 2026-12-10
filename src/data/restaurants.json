@@ -1,0 +1,348 @@
+[
+  {
+    "id": "chai-point",
+    "name": "Chai Point",
+    "cuisine": "Tea, Snacks & Bakery",
+    "rating": 4.5,
+    "deliveryTime": "18 mins",
+    "distance": "0.4 km",
+    "badge": "Campus Favorite",
+    "items": [
+      {
+        "id": "cp-1",
+        "name": "Ginger Masala Chai Flask (250ml)",
+        "price": 65,
+        "isVeg": true,
+        "tags": ["late-night", "sweet"],
+        "description": "Strong brewed Assam tea with crushed ginger and cardamom."
+      },
+      {
+        "id": "cp-2",
+        "name": "Bun Maska Jam",
+        "price": 55,
+        "isVeg": true,
+        "tags": ["sweet", "late-night"],
+        "description": "Soft toasted pav slathered with Amul butter and fruit jam."
+      },
+      {
+        "id": "cp-3",
+        "name": "Punjabi Samosa (2 pcs)",
+        "price": 50,
+        "isVeg": true,
+        "tags": ["spicy", "late-night", "filling"],
+        "description": "Crispy flaky pastry stuffed with spiced potatoes and peas."
+      },
+      {
+        "id": "cp-4",
+        "name": "Chicken Keema Puff",
+        "price": 95,
+        "isVeg": false,
+        "tags": ["spicy", "filling"],
+        "description": "Golden puff pastry packed with peppery minced chicken."
+      },
+      {
+        "id": "cp-5",
+        "name": "Honey Lemon Green Tea",
+        "price": 75,
+        "isVeg": true,
+        "tags": ["healthy", "sweet"],
+        "description": "Light soothing brew with organic honey and zesty lemon."
+      },
+      {
+        "id": "cp-6",
+        "name": "Banana Walnut Cake Slice",
+        "price": 85,
+        "isVeg": true,
+        "tags": ["sweet", "filling"],
+        "description": "Warm moist tea-time cake loaded with roasted walnuts."
+      }
+    ]
+  },
+  {
+    "id": "biryani-blues",
+    "name": "Biryani Blues",
+    "cuisine": "Hyderabadi, Mughlai",
+    "rating": 4.4,
+    "deliveryTime": "25 mins",
+    "distance": "0.9 km",
+    "badge": "Best Seller",
+    "items": [
+      {
+        "id": "bb-1",
+        "name": "Hyderabadi Chicken Dum Biryani (Mini)",
+        "price": 179,
+        "isVeg": false,
+        "tags": ["spicy", "filling", "late-night"],
+        "description": "Long-grain basmati slow-cooked with marinated chicken and mirchi ka salan."
+      },
+      {
+        "id": "bb-2",
+        "name": "Paneer 65 Biryani Bowl",
+        "price": 165,
+        "isVeg": true,
+        "tags": ["spicy", "filling"],
+        "description": "Crispy spiced paneer tossed over aromatic saffron biryani rice."
+      },
+      {
+        "id": "bb-3",
+        "name": "Egg Masala Biryani",
+        "price": 149,
+        "isVeg": false,
+        "tags": ["spicy", "filling", "late-night"],
+        "description": "Two boiled masala eggs layered with fragrant dum rice and raita."
+      },
+      {
+        "id": "bb-4",
+        "name": "Veg Subz Dum Biryani",
+        "price": 135,
+        "isVeg": true,
+        "tags": ["filling", "spicy"],
+        "description": "Garden vegetables simmered in royal spices with burani raita."
+      },
+      {
+        "id": "bb-5",
+        "name": "Double Ka Meetha",
+        "price": 79,
+        "isVeg": true,
+        "tags": ["sweet", "late-night"],
+        "description": "Classic Hyderabadi bread pudding soaked in saffron rabri."
+      },
+      {
+        "id": "bb-6",
+        "name": "Chicken Seekh Kebab (4 pcs)",
+        "price": 195,
+        "isVeg": false,
+        "tags": ["spicy", "healthy"],
+        "description": "Char-grilled spiced chicken skewers served with mint chutney."
+      }
+    ]
+  },
+  {
+    "id": "burger-hub",
+    "name": "Burger Hub",
+    "cuisine": "Burgers, Fries & Shakes",
+    "rating": 4.3,
+    "deliveryTime": "20 mins",
+    "distance": "0.6 km",
+    "badge": "Late Night Open",
+    "items": [
+      {
+        "id": "bh-1",
+        "name": "Crispy Aloo Tikki Burger",
+        "price": 69,
+        "isVeg": true,
+        "tags": ["filling", "late-night"],
+        "description": "Crunchy herb potato patty with tangy tandoori mayo."
+      },
+      {
+        "id": "bh-2",
+        "name": "Fiery Peri-Peri Chicken Burger",
+        "price": 145,
+        "isVeg": false,
+        "tags": ["spicy", "filling", "late-night"],
+        "description": "Juicy fried chicken fillet glazed in hot peri-peri sauce."
+      },
+      {
+        "id": "bh-3",
+        "name": "Double Cheese Paneer Burger",
+        "price": 139,
+        "isVeg": true,
+        "tags": ["filling", "late-night"],
+        "description": "Spiced cottage cheese slab topped with molten cheddar."
+      },
+      {
+        "id": "bh-4",
+        "name": "Masala Fries (Medium)",
+        "price": 79,
+        "isVeg": true,
+        "tags": ["spicy", "late-night"],
+        "description": "Golden fries dusted with chatpata masala and chilli flakes."
+      },
+      {
+        "id": "bh-5",
+        "name": "Oreo Brownie Thick Shake",
+        "price": 115,
+        "isVeg": true,
+        "tags": ["sweet", "late-night"],
+        "description": "Rich chocolate shake blended with crushed Oreo and brownie chunks."
+      }
+    ]
+  },
+  {
+    "id": "south-spice",
+    "name": "South Spice",
+    "cuisine": "South Indian, Tiffins",
+    "rating": 4.6,
+    "deliveryTime": "16 mins",
+    "distance": "0.3 km",
+    "badge": "Pocket Friendly",
+    "items": [
+      {
+        "id": "ss-1",
+        "name": "Ghee Karam Masala Dosa",
+        "price": 99,
+        "isVeg": true,
+        "tags": ["spicy", "filling"],
+        "description": "Crisp dosa lined with spicy red garlic chutney and potato palya."
+      },
+      {
+        "id": "ss-2",
+        "name": "Steamed Idli Vada Combo",
+        "price": 65,
+        "isVeg": true,
+        "tags": ["healthy", "filling"],
+        "description": "Two fluffy idlis and one medu vada with hot sambar & coconut chutney."
+      },
+      {
+        "id": "ss-3",
+        "name": "Podi Button Idli",
+        "price": 85,
+        "isVeg": true,
+        "tags": ["spicy", "healthy"],
+        "description": "Mini idlis tossed in roasted gunpowder podi and pure cow ghee."
+      },
+      {
+        "id": "ss-4",
+        "name": "Chicken Pepper Roast & Parotta",
+        "price": 185,
+        "isVeg": false,
+        "tags": ["spicy", "filling"],
+        "description": "Flaky Malabar parottas paired with Tellicherry black pepper chicken."
+      },
+      {
+        "id": "ss-5",
+        "name": "Filter Coffee Flask",
+        "price": 55,
+        "isVeg": true,
+        "tags": ["sweet", "late-night"],
+        "description": "Authentic Kumbakonam degree filter coffee with frothy milk."
+      },
+      {
+        "id": "ss-6",
+        "name": "Ragi Malt & Pineapple Kesari",
+        "price": 75,
+        "isVeg": true,
+        "tags": ["sweet", "healthy"],
+        "description": "Warm ghee-roasted rava kesari balanced with nutritious ragi drink."
+      }
+    ]
+  },
+  {
+    "id": "maggi-junction",
+    "name": "Maggi Junction",
+    "cuisine": "Hostel Cravings, Momos & Rolls",
+    "rating": 4.4,
+    "deliveryTime": "15 mins",
+    "distance": "0.2 km",
+    "badge": "2 AM Legend",
+    "items": [
+      {
+        "id": "mj-1",
+        "name": "Tadka Cheese Maggi",
+        "price": 75,
+        "isVeg": true,
+        "tags": ["spicy", "late-night", "filling"],
+        "description": "Classic hostel Maggi upgraded with butter tadka, chillies, and cheese."
+      },
+      {
+        "id": "mj-2",
+        "name": "Egg Bhurji Maggi Bowl",
+        "price": 95,
+        "isVeg": false,
+        "tags": ["spicy", "late-night", "filling"],
+        "description": "Street-style masala Maggi loaded with spiced scrambled eggs."
+      },
+      {
+        "id": "mj-3",
+        "name": "Steamed Chicken Momos (6 pcs)",
+        "price": 105,
+        "isVeg": false,
+        "tags": ["spicy", "late-night"],
+        "description": "Juicy minced chicken dumplings served with fiery red garlic chutney."
+      },
+      {
+        "id": "mj-4",
+        "name": "Tandoori Paneer Kathi Roll",
+        "price": 125,
+        "isVeg": true,
+        "tags": ["spicy", "filling", "late-night"],
+        "description": "Charred paneer tikka wrapped in flaky lachha paratha with mint sauce."
+      },
+      {
+        "id": "mj-5",
+        "name": "Cold Milo Shake",
+        "price": 65,
+        "isVeg": true,
+        "tags": ["sweet", "late-night"],
+        "description": "Icy chocolate-malt fuel for all-nighter assignment sprints."
+      },
+      {
+        "id": "mj-6",
+        "name": "Chilli Garlic Veg Noodles",
+        "price": 110,
+        "isVeg": true,
+        "tags": ["spicy", "filling", "late-night"],
+        "description": "Wok-tossed noodles with crunchy veggies and burnt garlic."
+      }
+    ]
+  },
+  {
+    "id": "healthy-bowl",
+    "name": "Healthy Bowl",
+    "cuisine": "Salads, Protein Bowls & Smoothies",
+    "rating": 4.7,
+    "deliveryTime": "22 mins",
+    "distance": "0.8 km",
+    "badge": "High Protein",
+    "items": [
+      {
+        "id": "hb-1",
+        "name": "Grilled Chicken Herb Quinoa Bowl",
+        "price": 225,
+        "isVeg": false,
+        "tags": ["healthy", "filling"],
+        "description": "35g protein grilled chicken breast over quinoa, roasted veggies & pesto."
+      },
+      {
+        "id": "hb-2",
+        "name": "Peri-Peri Paneer Protein Salad",
+        "price": 185,
+        "isVeg": true,
+        "tags": ["healthy", "spicy", "filling"],
+        "description": "Char-grilled paneer cubes, chickpeas, corn, and zesty lime dressing."
+      },
+      {
+        "id": "hb-3",
+        "name": "Rajma Chawal Fit Box",
+        "price": 139,
+        "isVeg": true,
+        "tags": ["healthy", "filling"],
+        "description": "Homestyle low-oil Punjabi rajma served with brown basmati rice and salad."
+      },
+      {
+        "id": "hb-4",
+        "name": "Peanut Butter Banana Smoothie",
+        "price": 115,
+        "isVeg": true,
+        "tags": ["healthy", "sweet"],
+        "description": "Creamy oat-milk smoothie with roasted peanut butter and chia seeds."
+      },
+      {
+        "id": "hb-5",
+        "name": "Boiled Egg & Avocado Toast",
+        "price": 149,
+        "isVeg": false,
+        "tags": ["healthy", "filling"],
+        "description": "Multigrain sourdough topped with smashed avocado and 2 peppered eggs."
+      },
+      {
+        "id": "hb-6",
+        "name": "Dark Chocolate Berry Chia Cup",
+        "price": 95,
+        "isVeg": true,
+        "tags": ["healthy", "sweet"],
+        "description": "Guilt-free cocoa chia pudding topped with fresh seasonal berries."
+      }
+    ]
+  }
+]
