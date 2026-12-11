@@ -23,6 +23,7 @@ College students ordering solo from hostels pay a flat **₹40 delivery fee** on
 | Feature | Tab | What It Solves |
 | :--- | :--- | :--- |
 | **Hostel Group Cart** | `Squad` | Generate a 6-char squad code, let friends add items to one shared cart, and split the ₹40 delivery fee equally (**save ₹30/person** in a 4-person squad). |
+| **Live Multi-Tab Sync + QR Invite** | `Squad` | Share a QR code, WhatsApp invite, or `?code=` deep-link and sync items & placed orders live across tabs with zero backend via `BroadcastChannel` + `localStorage`. |
 | **AI Budget Meal Finder** | `Budget AI` | Set a budget (`₹80–₹400`), pick mood chips (`Spicy`, `Healthy`, `Late-night`, `Filling`, `Sweet`), toggle Veg-Only, and get 3 budget-validated combos via **Groq Llama 3.1 8B Instant** (with zero-failure local fallback). |
 | **Campus Drop Tracker** | `Track` | Live 4-stage order timeline (`Placed → Preparing → Out for Delivery → Arrived at Drop Point`) auto-advancing every 5s with a countdown ETA, pickup slot, and **Picked up** confirmation. |
 
@@ -78,8 +79,8 @@ sequenceDiagram
 
 1. **0:00–0:10 — Setup & Start Squad (`Squad` tab)**
    > *"Students in hostels pay ₹40 delivery each when ordering solo. With Swiggy Campus Squad, I pick Biryani Blues, select Hostel Gate B as our drop point, and tap Start Squad Order to generate a 6-character code."*
-2. **0:10–0:22 — Friends Join & Savings Highlight**
-   > *"I share the code — let's tap Simulate 3 Friends Joining. Aarav, Priya, and Rohan appear with their items grouped by member. I add a Veg Subz Dum Biryani for myself. Immediately, the green banner shows: Each of you saved ₹30 vs ordering solo because the ₹40 fee splits to ₹10 each."*
+2. **0:10–0:22 — Live QR Invite, Friends Join & Savings Highlight**
+   > *"I tap Invite to show a scannable QR code, WhatsApp share link, or open a 2nd browser tab with `?code=` where carts sync live in real time — or tap Simulate 3 Friends Joining. Aarav, Priya, and Rohan appear with their items grouped by member. Immediately, the green banner shows: Each of you saved ₹30 vs ordering solo because the ₹40 fee splits to ₹10 each."*
 3. **0:22–0:38 — AI Budget Meal Finder (`Budget AI` tab)**
    > *"Not sure what fits your pocket? In Budget AI, I slide my budget to ₹180, tap Spicy and Late-night, and hit Find 3 Combos. Groq Llama 3.1 (or our instant local fallback) returns 3 validated combos under ₹180 with one-line reasons and an Add to Squad Cart button."*
 4. **0:38–0:60 — Place Order & Drop Point Tracker (`Track` tab)**
@@ -106,11 +107,12 @@ sequenceDiagram
 .github/workflows/deploy.yml  # Auto-deploy to GitHub Pages on push to main
 src/
 ├── components/
+│   ├── InviteModal.jsx       # QR code, WhatsApp share & 2nd-tab live sync launcher
 │   ├── Layout.jsx            # Mobile-first 430px shell, header & bottom tab bar
 │   ├── Toast.jsx             # Floating toast notifications
 │   └── VegBadge.jsx          # FSSAI Veg / Non-Veg indicator
 ├── context/
-│   └── CartContext.jsx       # Squad state, split-fee math, order timer & actions
+│   └── CartContext.jsx       # Squad state, BroadcastChannel sync, split-fee math & order timer
 ├── data/
 │   └── restaurants.json      # 6 campus restaurants with tagged menu items
 ├── lib/

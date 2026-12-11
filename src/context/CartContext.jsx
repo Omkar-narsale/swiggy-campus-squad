@@ -1,7 +1,49 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import restaurants from '../data/restaurants.json'
 
 const CartContext = createContext(null)
+
+const SYNC_CHANNEL = 'swiggy-campus-squad-sync'
+const STORAGE_PREFIX = 'swiggy_squad_'
+const TAB_ID = Math.random().toString(36).slice(2, 10)
+
+function saveSquadSnapshot(squadObj) {
+  if (!squadObj?.code) return
+  try {
+    localStorage.setItem(
+      `${STORAGE_PREFIX}${squadObj.code}`,
+      JSON.stringify(squadObj)
+    )
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
+function loadSquadSnapshot(code) {
+  if (!code) return null
+  try {
+    const raw = localStorage.getItem(`${STORAGE_PREFIX}${code.toUpperCase()}`)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+function removeSquadSnapshot(code) {
+  if (!code) return
+  try {
+    localStorage.removeItem(`${STORAGE_PREFIX}${code.toUpperCase()}`)
+  } catch {
+    // Ignore
+  }
+}
 
 const SIMULATED_FRIENDS = ['Aarav', 'Priya', 'Rohan']
 
@@ -50,9 +92,87 @@ export function CartProvider({ children }) {
   const [order, setOrder] = useState(null)
   const [toast, setToast] = useState(null)
 
+  const channelRef = useRef(null)
+  const isRemoteUpdateRef = useRef(false)
+  const squadRef = useRef(null)
+  const orderRef = useRef(null)
+
+  useEffect(() => {
+    squadRef.current = squad
+  }, [squad])
+
+  useEffect(() => {
+    orderRef.current = order
+  }, [order])
+
   const showToast = (message, action = null) => {
     setToast({ id: Date.now(), message, action })
   }
+
+  // Subscribe to BroadcastChannel for zero-backend live multi-tab cart sync
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return
+    const channel = new BroadcastChannel(SYNC_CHANNEL)
+    channelRef.current = channel
+
+    channel.onmessage = (event) => {
+      const msg = event.data
+      if (!msg || msg.senderId === TAB_ID) return
+
+      if (msg.type === 'SQUAD_UPDATE' && msg.squad) {
+        const current = squadRef.current
+        if (current && current.code === msg.squad.code) {
+          isRemoteUpdateRef.current = true
+          setSquad(msg.squad)
+          saveSquadSnapshot(msg.squad)
+        }
+      } else if (msg.type === 'REQUEST_SYNC' && msg.code) {
+        const current = squadRef.current
+        if (current && current.code === msg.code) {
+          channel.postMessage({
+            type: 'SQUAD_UPDATE',
+            senderId: TAB_ID,
+            squad: current,
+          })
+        }
+      } else if (msg.type === 'ORDER_PLACED' && msg.order) {
+        const current = squadRef.current
+        if (current && current.code === msg.squadCode) {
+          setSquad(null)
+          setActiveMemberId(null)
+          setOrder(msg.order)
+          showToast('Squad order placed! Synced live tracking.')
+        }
+      } else if (msg.type === 'ORDER_UPDATE' && msg.order) {
+        const currentOrder = orderRef.current
+        if (currentOrder && currentOrder.id === msg.order.id) {
+          setOrder(msg.order)
+        }
+      }
+    }
+
+    return () => {
+      channel.close()
+      channelRef.current = null
+    }
+  }, [])
+
+  // Broadcast local squad updates to peer tabs
+  useEffect(() => {
+    if (!squad) return
+    saveSquadSnapshot(squad)
+
+    if (isRemoteUpdateRef.current) {
+      isRemoteUpdateRef.current = false
+      return
+    }
+
+    channelRef.current?.postMessage({
+      type: 'SQUAD_UPDATE',
+      senderId: TAB_ID,
+      squad,
+    })
+  }, [squad])
 
   useEffect(() => {
     if (!toast) return
@@ -156,6 +276,38 @@ export function CartProvider({ children }) {
       }))
       setActiveMemberId(newMemberId)
       showToast(`${cleanName} joined Squad ${cleanCode}!`)
+      return
+    }
+
+    // Joining an existing live squad from another tab via localStorage / BroadcastChannel
+    const liveSnapshot = loadSquadSnapshot(cleanCode)
+    if (liveSnapshot && liveSnapshot.code === cleanCode) {
+      const existing = liveSnapshot.members.find(
+        (m) => m.name.toLowerCase() === cleanName.toLowerCase()
+      )
+      if (existing) {
+        setSquad(liveSnapshot)
+        setActiveMemberId(existing.id)
+        channelRef.current?.postMessage({
+          type: 'REQUEST_SYNC',
+          senderId: TAB_ID,
+          code: cleanCode,
+        })
+        showToast(`Synced live with Squad ${cleanCode} as ${existing.name}!`)
+        return
+      }
+
+      const newMemberId = `member-${Date.now()}-${TAB_ID}`
+      const updatedSquad = {
+        ...liveSnapshot,
+        members: [
+          ...liveSnapshot.members,
+          { id: newMemberId, name: cleanName, isHost: false, items: [] },
+        ],
+      }
+      setSquad(updatedSquad)
+      setActiveMemberId(newMemberId)
+      showToast(`Joined live Squad ${cleanCode} as ${cleanName}!`)
       return
     }
 
@@ -451,7 +603,7 @@ export function CartProvider({ children }) {
     const now = new Date()
     const totalDuration = STAGE_DURATION_SEC * (TOTAL_STAGES - 1)
 
-    setOrder({
+    const nextOrder = {
       id: `ORD-${squad.code}`,
       squadCode: squad.code,
       restaurant: selectedRestaurant,
@@ -470,20 +622,39 @@ export function CartProvider({ children }) {
       secondsRemaining: totalDuration,
       totalDuration,
       pickedUp: false,
-    })
+    }
 
+    const placedCode = squad.code
+    removeSquadSnapshot(placedCode)
+    setOrder(nextOrder)
     setSquad(null)
     setActiveMemberId(null)
+    channelRef.current?.postMessage({
+      type: 'ORDER_PLACED',
+      senderId: TAB_ID,
+      squadCode: placedCode,
+      order: nextOrder,
+    })
     showToast('Squad order placed! Live tracking started.')
     return true
   }
 
   const markPickedUp = () => {
-    setOrder((prev) =>
-      prev
-        ? { ...prev, pickedUp: true, stageIndex: TOTAL_STAGES - 1, secondsRemaining: 0 }
-        : prev
-    )
+    setOrder((prev) => {
+      if (!prev) return prev
+      const next = {
+        ...prev,
+        pickedUp: true,
+        stageIndex: TOTAL_STAGES - 1,
+        secondsRemaining: 0,
+      }
+      channelRef.current?.postMessage({
+        type: 'ORDER_UPDATE',
+        senderId: TAB_ID,
+        order: next,
+      })
+      return next
+    })
     showToast('Order picked up! Enjoy your meal with the squad.')
   }
 
@@ -492,9 +663,14 @@ export function CartProvider({ children }) {
   }
 
   const leaveSquad = () => {
+    if (squad?.code) {
+      removeSquadSnapshot(squad.code)
+    }
     setSquad(null)
     setActiveMemberId(null)
   }
+
+  const hasLiveSquad = (code) => Boolean(loadSquadSnapshot(code))
 
   const value = {
     restaurants,
@@ -519,6 +695,7 @@ export function CartProvider({ children }) {
     markPickedUp,
     resetOrder,
     leaveSquad,
+    hasLiveSquad,
   }
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

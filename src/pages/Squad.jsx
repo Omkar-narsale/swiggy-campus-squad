@@ -4,6 +4,8 @@ import {
   MapPin,
   Minus,
   Plus,
+  QrCode,
+  Radio,
   Sparkles,
   Star,
   Store,
@@ -12,13 +14,17 @@ import {
   Utensils,
 } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import InviteModal from '../components/InviteModal'
 import VegBadge from '../components/VegBadge'
 import { useCart } from '../context/CartContext'
 import { DROP_POINTS, formatRupees } from '../lib/utils'
 
 export default function Squad() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const urlCode = (searchParams.get('code') || '').trim().toUpperCase().slice(0, 6)
+
   const {
     restaurants,
     squad,
@@ -35,24 +41,28 @@ export default function Squad() {
     updateItemQty,
     placeSquadOrder,
     leaveSquad,
+    hasLiveSquad,
     showToast,
   } = useCart()
 
   // Setup state when no squad is active
-  const [mode, setMode] = useState('start') // 'start' | 'join'
+  const [mode, setMode] = useState(() => (urlCode ? 'join' : 'start')) // 'start' | 'join'
   const [pickedRestId, setPickedRestId] = useState(restaurants[1].id)
   const [dropPoint, setDropPoint] = useState('Hostel Gate B')
   const [hostName, setHostName] = useState('You')
 
-  const [joinCode, setJoinCode] = useState('SWG4K9')
+  const [joinCode, setJoinCode] = useState(() => urlCode || 'SWG4K9')
   const [joinName, setJoinName] = useState('Ananya')
-  const [joinWithFriends, setJoinWithFriends] = useState(true)
+  const [joinWithFriends, setJoinWithFriends] = useState(() => !urlCode)
 
   // Active squad UI controls
   const [vegOnlyMenu, setVegOnlyMenu] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [showInviteModal, setShowInviteModal] = useState(false)
   const [showAddFriend, setShowAddFriend] = useState(false)
   const [extraFriendName, setExtraFriendName] = useState('')
+
+  const liveSquadDetected = Boolean(joinCode && hasLiveSquad(joinCode))
 
   const handleCopyCode = () => {
     if (!squad) return
@@ -80,6 +90,9 @@ export default function Squad() {
       dropPoint,
       withSimulatedFriends: joinWithFriends,
     })
+    if (urlCode) {
+      setSearchParams({}, { replace: true })
+    }
   }
 
   const handleAddExtraFriend = (e) => {
@@ -281,37 +294,49 @@ export default function Squad() {
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Squad Restaurant (Demo Preview)
-                </label>
-                <select
-                  value={pickedRestId}
-                  onChange={(e) => setPickedRestId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:border-[#FC8019]"
-                >
-                  {restaurants.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} — {r.cuisine}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {liveSquadDetected ? (
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                  <Radio className="w-4 h-4 text-emerald-600 animate-pulse shrink-0" />
+                  <span>
+                    Live Squad <strong>{joinCode}</strong> found in another tab!
+                    Joining syncs your carts in real time.
+                  </span>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Squad Restaurant (Demo Preview)
+                    </label>
+                    <select
+                      value={pickedRestId}
+                      onChange={(e) => setPickedRestId(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:border-[#FC8019]"
+                    >
+                      {restaurants.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name} — {r.cuisine}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FFF3E8] border border-orange-200/70 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={joinWithFriends}
-                  onChange={(e) => setJoinWithFriends(e.target.checked)}
-                  className="mt-0.5 accent-[#FC8019] w-4 h-4 rounded"
-                />
-                <span className="text-xs text-slate-700 leading-snug">
-                  <strong className="text-slate-900">
-                    Simulate 3 pre-filled friends joining
-                  </strong>{' '}
-                  (Aarav, Priya & Rohan with items already in cart)
-                </span>
-              </label>
+                  <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FFF3E8] border border-orange-200/70 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={joinWithFriends}
+                      onChange={(e) => setJoinWithFriends(e.target.checked)}
+                      className="mt-0.5 accent-[#FC8019] w-4 h-4 rounded"
+                    />
+                    <span className="text-xs text-slate-700 leading-snug">
+                      <strong className="text-slate-900">
+                        Simulate 3 pre-filled friends joining
+                      </strong>{' '}
+                      (Aarav, Priya & Rohan with items already in cart)
+                    </span>
+                  </label>
+                </>
+              )}
             </div>
 
             <button
@@ -359,18 +384,35 @@ export default function Squad() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleCopyCode}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold tracking-wider btn-press shrink-0"
-          >
-            {squad.code}
-            {copied ? (
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
-            ) : (
-              <Copy className="w-3.5 h-3.5 text-slate-300" />
-            )}
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyCode}
+              title="Copy squad code"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold tracking-wider btn-press"
+            >
+              {squad.code}
+              {copied ? (
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="w-3.5 h-3.5 text-slate-300" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowInviteModal(true)}
+              aria-label="Open QR & WhatsApp invite"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] text-[#FC8019] border border-orange-200 text-xs font-extrabold btn-press"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              Invite
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-lg w-fit">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          Live Multi-Tab Sync Active
         </div>
 
         {/* Drop Point selector */}
@@ -775,6 +817,14 @@ export default function Squad() {
             : 'Add at least 1 item to Place Order'}
         </button>
       </div>
+
+      <InviteModal
+        isOpen={showInviteModal}
+        onClose={() => setShowInviteModal(false)}
+        squad={squad}
+        restaurantName={selectedRestaurant?.name}
+        onCopied={(msg) => showToast(msg)}
+      />
     </div>
   )
 }
