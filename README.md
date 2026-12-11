@@ -25,7 +25,7 @@ College students ordering solo from hostels pay a flat **₹40 delivery fee** on
 | **Hostel Group Cart & Gate Runner** | `Squad` | Generate a 6-char squad code, let friends add items to one shared cart, assign a **Gate Runner** for an instant **₹10 perk**, and split the ₹40 delivery fee equally. |
 | **Live Multi-Tab Sync + QR Invite** | `Squad` | Share a QR code, WhatsApp invite, or `?code=` deep-link and sync items & placed orders live across tabs with zero backend via `BroadcastChannel` + `localStorage`. |
 | **1-Tap UPI Split & Settle-Up** | `Track` | Generate per-member `upi://pay` QR codes & app deep-links, track **Paid / Pending** status live, and ping friends on WhatsApp. |
-| **AI Budget Meal Finder** | `Budget AI` | Set a budget (`₹80–₹400`), pick mood chips (`Spicy`, `Healthy`, `Late-night`, `Filling`, `Sweet`), toggle Veg-Only, and get 3 budget-validated combos via **Groq Llama 3.1 8B Instant** (with zero-failure local fallback). |
+| **AI Budget Meal & Squad Feast Finder** | `Budget AI` | Switch between **Solo Meal (`₹80–₹400`)** and **Squad Feast (`₹250–₹1500` for 2–6 friends)**, type a natural-language craving prompt, pick mood chips, toggle Veg-Only, and load a full group feast into your Squad Cart via **Groq Llama 3.1 8B Instant** (or local fallback). |
 | **Campus Drop Tracker & Savings Vault** | `Track` | Live 4-stage order timeline (`Placed → Preparing → Out for Delivery → Arrived at Drop Point`) auto-advancing every 5s plus persistent Campus Savings Vault. |
 
 ---
@@ -64,14 +64,14 @@ sequenceDiagram
     participant G as Groq (llama-3.1-8b-instant)
     participant L as Local Rule Engine
 
-    U->>F: budget (₹80–₹400), moods, vegOnly
+    U->>F: mode (Solo/Squad Feast), budget, moods, cravingPrompt, vegOnly
     F-->>U: Filtered campus menu JSON
     alt VITE_GROQ_API_KEY configured
-        U->>G: Request 3 JSON combos <= budget
+        U->>G: Request 3 JSON combos/feasts <= budget
         G-->>U: Combos JSON -> validateCombos()
     else No key or API failure
-        U->>L: Score & combine items by mood + budget
-        L-->>U: 3 guaranteed combos <= budget
+        U->>L: Score & combine items by mood + craving keywords
+        L-->>U: 3 guaranteed combos/feasts <= budget
     end
 ```
 
@@ -82,8 +82,8 @@ sequenceDiagram
    > *"Students in hostels pay ₹40 delivery each when ordering solo. With Swiggy Campus Squad, I pick Biryani Blues, select Hostel Gate B as our drop point, and tap Start Squad Order to generate a 6-character code."*
 2. **0:10–0:22 — Live QR Invite, Friends Join & Savings Highlight**
    > *"I tap Invite to show a scannable QR code, WhatsApp share link, or open a 2nd browser tab with `?code=` where carts sync live in real time — or tap Simulate 3 Friends Joining. Aarav, Priya, and Rohan appear with their items grouped by member. Immediately, the green banner shows: Each of you saved ₹30 vs ordering solo because the ₹40 fee splits to ₹10 each."*
-3. **0:22–0:38 — AI Budget Meal Finder (`Budget AI` tab)**
-   > *"Not sure what fits your pocket? In Budget AI, I slide my budget to ₹180, tap Spicy and Late-night, and hit Find 3 Combos. Groq Llama 3.1 (or our instant local fallback) returns 3 validated combos under ₹180 with one-line reasons and an Add to Squad Cart button."*
+3. **0:22–0:38 — AI Budget Meal & Squad Feast Finder (`Budget AI` tab)**
+   > *"Not sure what fits your pocket? In Budget AI, I toggle Squad Feast for 4 friends under ₹600, tap Spicy, type 'exam all-nighter chai + spicy snacks', and hit Build 3 Squad Feasts. Groq Llama 3.1 (or our instant local fallback) returns 3 validated group feasts (~₹145/person) and distributes the items across all 4 members in 1 tap!"*
 4. **0:38–0:60 — Place Order, UPI Settle-Up & Drop Point Tracker (`Track` tab)**
    > *"Back in Squad, I assign a Gate Runner for ₹10 off and tap Place Squad Order. We land on the Campus Drop Point Tracker showing Hostel Gate B, our pickup slot, live 5-second stage updates, and a UPI Settle-Up card where friends can scan a QR or open GPay/PhonePe to pay their exact share. Once arrived, tapping Picked up completes the squad order!"*
 

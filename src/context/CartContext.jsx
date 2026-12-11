@@ -15,6 +15,28 @@ const STORAGE_PREFIX = 'swiggy_squad_'
 const SAVINGS_KEY = 'swiggy_campus_total_savings'
 const TAB_ID = Math.random().toString(36).slice(2, 10)
 const RUNNER_PERK = 10
+const FEAST_FRIEND_NAMES = ['Aarav', 'Priya', 'Rohan', 'Kabir', 'Meera']
+
+function mergeItemIntoList(list, newItem) {
+  const updated = [...list]
+  const idx = updated.findIndex((i) => i.id === newItem.id)
+  if (idx >= 0) {
+    updated[idx] = { ...updated[idx], qty: updated[idx].qty + newItem.qty }
+  } else {
+    updated.push(newItem)
+  }
+  return updated
+}
+
+function distributeItemsAcrossMembers(members, flatItems) {
+  if (!members.length) return members
+  const cloned = members.map((m) => ({ ...m, items: [...m.items] }))
+  flatItems.forEach((item, idx) => {
+    const target = cloned[idx % cloned.length]
+    target.items = mergeItemIntoList(target.items, item)
+  })
+  return cloned
+}
 
 function loadTotalSavings() {
   try {
@@ -502,7 +524,7 @@ export function CartProvider({ children }) {
     const rest = restaurants.find((r) => r.id === combo.restaurantId)
     if (!rest) return
 
-    const comboItems = combo.items.map((i) => ({
+    const flatItems = combo.items.map((i) => ({
       id: i.id,
       name: i.name,
       price: i.price,
@@ -510,28 +532,50 @@ export function CartProvider({ children }) {
       qty: 1,
     }))
 
+    // Collapse repeated items when putting into a single member's cart
+    const collapsedItems = flatItems.reduce(
+      (acc, item) => mergeItemIntoList(acc, item),
+      []
+    )
+
     if (!squad) {
       const code = generateSquadCode()
       const hostId = 'member-host'
+      const isFeast = Boolean(combo.isSquadFeast) && (combo.squadSize || 1) > 1
+      const extraFriendsCount = isFeast
+        ? Math.min(FEAST_FRIEND_NAMES.length, (combo.squadSize || 2) - 1)
+        : 0
+
+      const baseMembers = [
+        { id: hostId, name: 'You', isHost: true, items: [] },
+        ...FEAST_FRIEND_NAMES.slice(0, extraFriendsCount).map((name, idx) => ({
+          id: `friend-${Date.now()}-${idx}`,
+          name,
+          isHost: false,
+          items: [],
+        })),
+      ]
+
+      const populatedMembers = isFeast
+        ? distributeItemsAcrossMembers(baseMembers, flatItems)
+        : baseMembers.map((m, idx) =>
+            idx === 0 ? { ...m, items: collapsedItems } : m
+          )
+
       setSquad({
         code,
         restaurantId: rest.id,
         dropPoint: 'Hostel Gate B',
         hostUpiId: 'campus.squad@okaxis',
         runnerMemberId: hostId,
-        friendsSimulated: false,
-        members: [
-          {
-            id: hostId,
-            name: 'You',
-            isHost: true,
-            items: comboItems,
-          },
-        ],
+        friendsSimulated: isFeast,
+        members: populatedMembers,
       })
       setActiveMemberId(hostId)
       showToast(
-        `Started Squad ${code} at ${rest.name} with your combo!`,
+        isFeast
+          ? `Loaded ${combo.squadSize}-person Feast into Squad ${code} at ${rest.name}!`
+          : `Started Squad ${code} at ${rest.name} with your combo!`,
         onNavigateToSquad
           ? { label: 'Open Squad', onClick: onNavigateToSquad }
           : null
@@ -542,15 +586,22 @@ export function CartProvider({ children }) {
     const targetId = activeMemberId || squad.members[0]?.id
 
     if (squad.restaurantId !== rest.id) {
-      // Switch squad to the combo's restaurant cleanly
       setSquad((prev) => {
         if (!prev) return prev
+        if (combo.isSquadFeast && prev.members.length > 1) {
+          const cleared = prev.members.map((m) => ({ ...m, items: [] }))
+          return {
+            ...prev,
+            restaurantId: rest.id,
+            members: distributeItemsAcrossMembers(cleared, flatItems),
+          }
+        }
         return {
           ...prev,
           restaurantId: rest.id,
           members: prev.members.map((m, idx) => {
             if (m.id === targetId) {
-              return { ...m, items: comboItems }
+              return { ...m, items: collapsedItems }
             }
             if (m.id.startsWith('friend-') && prev.friendsSimulated) {
               return { ...m, items: pickFriendItems(rest, idx) }
@@ -560,7 +611,7 @@ export function CartProvider({ children }) {
         }
       })
       showToast(
-        `Switched Squad to ${rest.name} & added combo!`,
+        `Switched Squad to ${rest.name} & added ${combo.isSquadFeast ? 'feast' : 'combo'}!`,
         onNavigateToSquad
           ? { label: 'View Cart', onClick: onNavigateToSquad }
           : null
@@ -568,32 +619,32 @@ export function CartProvider({ children }) {
       return
     }
 
-    // Same restaurant: merge items into active member
+    // Same restaurant
     setSquad((prev) => {
       if (!prev) return prev
+      if (combo.isSquadFeast && prev.members.length > 1) {
+        return {
+          ...prev,
+          members: distributeItemsAcrossMembers(prev.members, flatItems),
+        }
+      }
       return {
         ...prev,
         members: prev.members.map((member) => {
           if (member.id !== targetId) return member
-          const updatedItems = [...member.items]
-          for (const newItem of comboItems) {
-            const idx = updatedItems.findIndex((i) => i.id === newItem.id)
-            if (idx >= 0) {
-              updatedItems[idx] = {
-                ...updatedItems[idx],
-                qty: updatedItems[idx].qty + 1,
-              }
-            } else {
-              updatedItems.push(newItem)
-            }
+          return {
+            ...member,
+            items: collapsedItems.reduce(
+              (acc, item) => mergeItemIntoList(acc, item),
+              member.items
+            ),
           }
-          return { ...member, items: updatedItems }
         }),
       }
     })
 
     showToast(
-      `Added ${rest.name} combo to your Squad Cart!`,
+      `Added ${rest.name} ${combo.isSquadFeast ? 'feast' : 'combo'} to Squad Cart!`,
       onNavigateToSquad
         ? { label: 'View Cart', onClick: onNavigateToSquad }
         : null
