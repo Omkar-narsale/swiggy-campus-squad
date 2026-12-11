@@ -22,11 +22,12 @@ College students ordering solo from hostels pay a flat **₹40 delivery fee** on
 
 | Feature | Tab | What It Solves |
 | :--- | :--- | :--- |
-| **Hostel Group Cart & Gate Runner** | `Squad` | Generate a 6-char squad code, let friends add items to one shared cart, assign a **Gate Runner** for an instant **₹10 perk**, and split the ₹40 delivery fee equally. |
+| **Hostel Group Cart & Gate Runner** | `Squad` | Generate a 6-char squad code, assign a **Gate Runner** for an instant **₹10 perk**, and split delivery fees equally across members. |
+| **Scheduled Hostel Mega-Batch Slots** | `Squad` | Pick **9:30 PM Mega-Batch** or **1:30 AM Exam Drop** to unlock dynamic fee drops (`1–2: ₹40 → 3–5: ₹20 → 6+: ₹0 FREE Delivery`). |
 | **Live Multi-Tab Sync + QR Invite** | `Squad` | Share a QR code, WhatsApp invite, or `?code=` deep-link and sync items & placed orders live across tabs with zero backend via `BroadcastChannel` + `localStorage`. |
 | **1-Tap UPI Split & Settle-Up** | `Track` | Generate per-member `upi://pay` QR codes & app deep-links, track **Paid / Pending** status live, and ping friends on WhatsApp. |
 | **AI Budget Meal & Squad Feast Finder** | `Budget AI` | Switch between **Solo Meal (`₹80–₹400`)** and **Squad Feast (`₹250–₹1500` for 2–6 friends)**, type a natural-language craving prompt, pick mood chips, toggle Veg-Only, and load a full group feast into your Squad Cart via **Groq Llama 3.1 8B Instant** (or local fallback). |
-| **Campus Drop Tracker & Savings Vault** | `Track` | Live 4-stage order timeline (`Placed → Preparing → Out for Delivery → Arrived at Drop Point`) auto-advancing every 5s plus persistent Campus Savings Vault. |
+| **Campus Route Map, OTP & Drop Tracker** | `Track` | Live SVG campus route map with animated rider marker, 4-digit Pickup OTP, 4-stage timeline (`Placed → Preparing → Out for Delivery → Arrived`), and persistent Campus Savings Vault. |
 
 ---
 
@@ -46,12 +47,12 @@ flowchart LR
 
 ## 💰 Delivery Split Math
 
-| Squad Size | Solo Delivery Fee | Squad Split Fee | Saved Per Student |
+| Squad Size | Express Fee (`₹40`) | Mega-Batch Fee | Saved Per Student (Mega-Batch) |
 | :---: | :---: | :---: | :---: |
-| 1 student | ₹40 | ₹40 | ₹0 |
-| 2 students | ₹40 each | ₹20 each | **₹20 saved** |
-| 3 students | ₹40 each | ₹13.33 each | **₹26.67 saved** |
-| 4 students | ₹40 each | ₹10 each | **₹30 saved** |
+| 1 student | ₹40 each | ₹40 total | ₹0 |
+| 2 students | ₹20 each | ₹40 total (₹20 each) | **₹20 saved** |
+| 4 students | ₹10 each | ₹20 total (₹5 each) | **₹35 saved** |
+| 6+ students | ₹6.67 each | **₹0 FREE** | **₹40 saved (100% Free!)** |
 
 ---
 
@@ -109,18 +110,19 @@ sequenceDiagram
 public/manifest.webmanifest       # PWA-ready web app manifest
 src/
 ├── components/
+│   ├── CampusDropMap.jsx     # Interactive SVG campus route map & 4-digit Pickup OTP
 │   ├── InviteModal.jsx       # QR code, WhatsApp share & 2nd-tab live sync launcher
 │   ├── Layout.jsx            # Responsive Web App shell (desktop sidebar + mobile bottom tabs)
 │   ├── Toast.jsx             # Floating toast notifications
 │   ├── UpiSettleModal.jsx    # Per-member UPI QR code & app deep-link settle modal
 │   └── VegBadge.jsx          # FSSAI Veg / Non-Veg indicator
 ├── context/
-│   └── CartContext.jsx       # Squad state, BroadcastChannel sync, Gate Runner, UPI split & order timer
+│   └── CartContext.jsx       # Squad state, Mega-Batch fee drop, BroadcastChannel sync & order timer
 ├── data/
 │   └── restaurants.json      # 6 campus restaurants with tagged menu items
 ├── lib/
 │   ├── groq.js               # Groq Llama 3.1 integration + local fallback engine
-│   └── utils.js              # Drop points & rupee formatting helpers
+│   └── utils.js              # Drop points, Mega-Batch slots & rupee formatting helpers
 ├── pages/
 │   ├── Squad.jsx             # Hostel Group Cart
 │   ├── BudgetAI.jsx          # AI Budget Meal Finder

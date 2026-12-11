@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import CampusDropMap from '../components/CampusDropMap'
 import UpiSettleModal from '../components/UpiSettleModal'
 import { useCart } from '../context/CartContext'
 import { formatRupees } from '../lib/utils'
@@ -178,6 +179,9 @@ export default function Track() {
             </div>
           </div>
         </div>
+
+        {/* Interactive Campus Route Map + Pickup OTP */}
+        <CampusDropMap order={order} />
 
         {/* Vertical 4-Step Timeline */}
         <div className="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/70 space-y-3">

@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react'
 import restaurants from '../data/restaurants.json'
+import { BATCH_SLOTS, computeBatchDeliveryFee } from '../lib/utils'
 
 const CartContext = createContext(null)
 
@@ -265,6 +266,7 @@ export function CartProvider({ children }) {
     restaurantId,
     dropPoint = 'Hostel Gate B',
     hostName = 'You',
+    batchSlot = 'instant',
   }) => {
     const cleanName = hostName.trim() || 'You'
     const hostId = 'member-host'
@@ -274,6 +276,7 @@ export function CartProvider({ children }) {
       code,
       restaurantId,
       dropPoint,
+      batchSlot,
       hostUpiId: 'campus.squad@okaxis',
       runnerMemberId: hostId,
       friendsSimulated: false,
@@ -373,6 +376,7 @@ export function CartProvider({ children }) {
       code: cleanCode,
       restaurantId: rest.id,
       dropPoint,
+      batchSlot: 'instant',
       hostUpiId: 'campus.squad@okaxis',
       runnerMemberId: withSimulatedFriends ? 'friend-0' : userId,
       friendsSimulated: withSimulatedFriends,
@@ -426,6 +430,48 @@ export function CartProvider({ children }) {
 
   const updateDropPoint = (dropPoint) => {
     setSquad((prev) => (prev ? { ...prev, dropPoint } : prev))
+  }
+
+  const updateBatchSlot = (batchSlot) => {
+    setSquad((prev) => {
+      if (!prev) return prev
+      const slotInfo = BATCH_SLOTS.find((b) => b.id === batchSlot)
+      if (slotInfo) {
+        showToast(`Switched slot to ${slotInfo.label}`)
+      }
+      return { ...prev, batchSlot }
+    })
+  }
+
+  const fillMegaBatch = () => {
+    if (!squad) return
+    const rest = restaurants.find((r) => r.id === squad.restaurantId)
+    if (!rest) return
+    const batchPool = ['Aarav', 'Priya', 'Rohan', 'Kabir', 'Meera', 'Sneha']
+
+    setSquad((prev) => {
+      if (!prev) return prev
+      const existingNames = new Set(
+        prev.members.map((m) => m.name.toLowerCase())
+      )
+      const needed = Math.max(0, 6 - prev.members.length)
+      const extras = batchPool
+        .filter((name) => !existingNames.has(name.toLowerCase()))
+        .slice(0, needed)
+        .map((name, idx) => ({
+          id: `batch-${Date.now()}-${idx}`,
+          name,
+          isHost: false,
+          items: pickFriendItems(rest, idx + prev.members.length),
+        }))
+
+      return {
+        ...prev,
+        friendsSimulated: true,
+        members: [...prev.members, ...extras],
+      }
+    })
+    showToast('6+ students joined Mega-Batch — ₹0 FREE Delivery unlocked!')
   }
 
   const assignGateRunner = (memberId) => {
@@ -566,6 +612,7 @@ export function CartProvider({ children }) {
         code,
         restaurantId: rest.id,
         dropPoint: 'Hostel Gate B',
+        batchSlot: 'instant',
         hostUpiId: 'campus.squad@okaxis',
         runnerMemberId: hostId,
         friendsSimulated: isFeast,
@@ -677,20 +724,21 @@ export function CartProvider({ children }) {
       (sum, m) => sum + m.items.reduce((mSum, item) => mSum + item.qty, 0),
       0
     )
-    const splitDeliveryFee = DELIVERY_FEE / memberCount
+    const effectiveFee = computeBatchDeliveryFee(squad.batchSlot, memberCount)
+    const splitDeliveryFee = effectiveFee / memberCount
     const hasRunner =
       Boolean(squad.runnerMemberId) &&
       memberCount > 1 &&
       squad.members.some((m) => m.id === squad.runnerMemberId)
     const runnerPerk = hasRunner && itemsTotal > 0 ? RUNNER_PERK : 0
     const grandTotal =
-      itemsTotal > 0 ? Math.max(0, itemsTotal + DELIVERY_FEE - runnerPerk) : 0
+      itemsTotal > 0 ? Math.max(0, itemsTotal + effectiveFee - runnerPerk) : 0
     const perPersonAverage = itemsTotal > 0 ? grandTotal / memberCount : 0
     const savingsPerPerson = DELIVERY_FEE - splitDeliveryFee
 
     return {
       itemsTotal,
-      deliveryFee: DELIVERY_FEE,
+      deliveryFee: effectiveFee,
       memberCount,
       splitDeliveryFee,
       runnerPerk,
@@ -726,16 +774,23 @@ export function CartProvider({ children }) {
       }
     })
 
+    const slotObj = BATCH_SLOTS.find((b) => b.id === squad.batchSlot)
+    const pickupSlotLabel =
+      slotObj && slotObj.id !== 'instant'
+        ? `${slotObj.window} (${slotObj.label})`
+        : formatPickupSlot(now)
+
     const nextOrder = {
       id: `ORD-${squad.code}`,
       squadCode: squad.code,
       restaurant: selectedRestaurant,
       dropPoint: squad.dropPoint,
+      batchSlot: squad.batchSlot || 'instant',
       hostName: hostMember?.name || 'Squad Host',
       hostUpiId: squad.hostUpiId || 'campus.squad@okaxis',
       runnerMemberId: squad.runnerMemberId,
       paidMemberIds: hostMember ? [hostMember.id] : [],
-      pickupSlot: formatPickupSlot(now),
+      pickupSlot: pickupSlotLabel,
       placedAt: now.toLocaleTimeString([], {
         hour: 'numeric',
         minute: '2-digit',
@@ -835,6 +890,8 @@ export function CartProvider({ children }) {
     joinSquad,
     simulateFriendsJoin,
     updateDropPoint,
+    updateBatchSlot,
+    fillMegaBatch,
     changeRestaurant,
     addItem,
     updateItemQty,

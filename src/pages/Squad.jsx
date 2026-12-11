@@ -1,6 +1,7 @@
 import {
   Award,
   Check,
+  Clock,
   Copy,
   Footprints,
   IndianRupee,
@@ -21,7 +22,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import InviteModal from '../components/InviteModal'
 import VegBadge from '../components/VegBadge'
 import { useCart } from '../context/CartContext'
-import { DROP_POINTS, formatRupees } from '../lib/utils'
+import { BATCH_SLOTS, DROP_POINTS, formatRupees } from '../lib/utils'
 
 const REST_ACCENTS = {
   'chai-point': 'from-amber-500 to-orange-500',
@@ -48,6 +49,8 @@ export default function Squad() {
     joinSquad,
     simulateFriendsJoin,
     updateDropPoint,
+    updateBatchSlot,
+    fillMegaBatch,
     changeRestaurant,
     addItem,
     updateItemQty,
@@ -63,6 +66,7 @@ export default function Squad() {
   const [mode, setMode] = useState(() => (urlCode ? 'join' : 'start'))
   const [pickedRestId, setPickedRestId] = useState(restaurants[1].id)
   const [dropPoint, setDropPoint] = useState('Hostel Gate B')
+  const [batchSlot, setBatchSlot] = useState('dinner-batch')
   const [hostName, setHostName] = useState('You')
 
   const [joinCode, setJoinCode] = useState(() => urlCode || 'SWG4K9')
@@ -92,6 +96,7 @@ export default function Squad() {
       restaurantId: pickedRestId,
       dropPoint,
       hostName,
+      batchSlot,
     })
   }
 
@@ -231,6 +236,42 @@ export default function Squad() {
                       }`}
                     >
                       {point}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Delivery Batch Slot
+                </label>
+                <div className="space-y-1.5">
+                  {BATCH_SLOTS.map((slot) => (
+                    <button
+                      key={slot.id}
+                      type="button"
+                      onClick={() => setBatchSlot(slot.id)}
+                      className={`w-full px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition-all btn-press ${
+                        batchSlot === slot.id
+                          ? 'bg-[#FFF3E8] border-[#FC8019] text-slate-900'
+                          : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      <div>
+                        <p className="text-xs font-bold">{slot.label}</p>
+                        <p className="text-[10px] text-slate-500">
+                          {slot.window}
+                        </p>
+                      </div>
+                      <span
+                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                          slot.id === 'instant'
+                            ? 'bg-slate-200/70 text-slate-700'
+                            : 'bg-emerald-100 text-emerald-700'
+                        }`}
+                      >
+                        {slot.tag}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -491,6 +532,64 @@ export default function Squad() {
                 {point}
               </button>
             ))}
+          </div>
+
+          {/* Batch Slot selector & Mega-Batch Fee Drop */}
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 mr-1">
+                <Clock className="w-3 h-3 text-[#FC8019]" /> Slot:
+              </span>
+              {BATCH_SLOTS.map((slot) => (
+                <button
+                  key={slot.id}
+                  type="button"
+                  onClick={() => updateBatchSlot(slot.id)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all btn-press ${
+                    (squad.batchSlot || 'instant') === slot.id
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+                  }`}
+                >
+                  {slot.label}
+                </button>
+              ))}
+            </div>
+
+            {squad.batchSlot && squad.batchSlot !== 'instant' && (
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] font-bold text-emerald-900">
+                  <span>
+                    Mega-Batch Fee Drop ({squad.members.length}/6 students)
+                  </span>
+                  <span>
+                    {bill.deliveryFee === 0
+                      ? 'FREE ₹0 Delivery!'
+                      : `Current Fee: ₹${bill.deliveryFee}`}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-emerald-200/70 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                    style={{
+                      width: `${Math.min(100, Math.round((squad.members.length / 6) * 100))}%`,
+                    }}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-emerald-700 font-semibold">
+                  <span>1–2: ₹40 → 3–5: ₹20 → 6+: ₹0 FREE</span>
+                  {squad.members.length < 6 && (
+                    <button
+                      type="button"
+                      onClick={fillMegaBatch}
+                      className="text-emerald-800 underline font-extrabold hover:text-emerald-950"
+                    >
+                      Fill to 6 Students
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Friend Simulation / Add Friend Controls */}
@@ -870,12 +969,14 @@ export default function Squad() {
             </div>
             <div className="flex justify-between text-slate-600">
               <span>
-                Delivery Fee (₹40 ÷ {bill.memberCount}{' '}
+                Delivery Fee (₹{bill.deliveryFee} ÷ {bill.memberCount}{' '}
                 {bill.memberCount === 1 ? 'member' : 'members'})
               </span>
               <span className="font-semibold text-slate-900">
                 {bill.totalItemsCount > 0
-                  ? `₹40 (₹${formatRupees(bill.splitDeliveryFee)} each)`
+                  ? bill.deliveryFee === 0
+                    ? '₹0 FREE (Mega-Batch!)'
+                    : `₹${bill.deliveryFee} (₹${formatRupees(bill.splitDeliveryFee)} each)`
                   : '₹0'}
               </span>
             </div>
