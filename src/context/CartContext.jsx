@@ -12,7 +12,27 @@ const CartContext = createContext(null)
 
 const SYNC_CHANNEL = 'swiggy-campus-squad-sync'
 const STORAGE_PREFIX = 'swiggy_squad_'
+const SAVINGS_KEY = 'swiggy_campus_total_savings'
 const TAB_ID = Math.random().toString(36).slice(2, 10)
+const RUNNER_PERK = 10
+
+function loadTotalSavings() {
+  try {
+    const raw = localStorage.getItem(SAVINGS_KEY)
+    const parsed = raw ? Number(raw) : 0
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
+  } catch {
+    return 0
+  }
+}
+
+function saveTotalSavings(amount) {
+  try {
+    localStorage.setItem(SAVINGS_KEY, String(Math.round(amount)))
+  } catch {
+    // Ignore
+  }
+}
 
 function saveSquadSnapshot(squadObj) {
   if (!squadObj?.code) return
@@ -91,6 +111,9 @@ export function CartProvider({ children }) {
   const [activeMemberId, setActiveMemberId] = useState(null)
   const [order, setOrder] = useState(null)
   const [toast, setToast] = useState(null)
+  const [totalCampusSavings, setTotalCampusSavings] = useState(() =>
+    loadTotalSavings()
+  )
 
   const channelRef = useRef(null)
   const isRemoteUpdateRef = useRef(false)
@@ -229,6 +252,8 @@ export function CartProvider({ children }) {
       code,
       restaurantId,
       dropPoint,
+      hostUpiId: 'campus.squad@okaxis',
+      runnerMemberId: hostId,
       friendsSimulated: false,
       members: [
         {
@@ -326,6 +351,8 @@ export function CartProvider({ children }) {
       code: cleanCode,
       restaurantId: rest.id,
       dropPoint,
+      hostUpiId: 'campus.squad@okaxis',
+      runnerMemberId: withSimulatedFriends ? 'friend-0' : userId,
       friendsSimulated: withSimulatedFriends,
       members: [
         ...friendMembers,
@@ -377,6 +404,22 @@ export function CartProvider({ children }) {
 
   const updateDropPoint = (dropPoint) => {
     setSquad((prev) => (prev ? { ...prev, dropPoint } : prev))
+  }
+
+  const assignGateRunner = (memberId) => {
+    setSquad((prev) => {
+      if (!prev) return prev
+      const nextRunner = prev.runnerMemberId === memberId ? null : memberId
+      const member = prev.members.find((m) => m.id === memberId)
+      if (nextRunner && member) {
+        showToast(`${member.name} is Gate Runner (₹${RUNNER_PERK} perk unlocked!)`)
+      }
+      return { ...prev, runnerMemberId: nextRunner }
+    })
+  }
+
+  const updateHostUpi = (hostUpiId) => {
+    setSquad((prev) => (prev ? { ...prev, hostUpiId } : prev))
   }
 
   const changeRestaurant = (restaurantId) => {
@@ -474,6 +517,8 @@ export function CartProvider({ children }) {
         code,
         restaurantId: rest.id,
         dropPoint: 'Hostel Gate B',
+        hostUpiId: 'campus.squad@okaxis',
+        runnerMemberId: hostId,
         friendsSimulated: false,
         members: [
           {
@@ -562,6 +607,7 @@ export function CartProvider({ children }) {
         deliveryFee: DELIVERY_FEE,
         memberCount: 0,
         splitDeliveryFee: DELIVERY_FEE,
+        runnerPerk: 0,
         perPersonAverage: 0,
         grandTotal: 0,
         soloFee: DELIVERY_FEE,
@@ -581,7 +627,13 @@ export function CartProvider({ children }) {
       0
     )
     const splitDeliveryFee = DELIVERY_FEE / memberCount
-    const grandTotal = itemsTotal > 0 ? itemsTotal + DELIVERY_FEE : 0
+    const hasRunner =
+      Boolean(squad.runnerMemberId) &&
+      memberCount > 1 &&
+      squad.members.some((m) => m.id === squad.runnerMemberId)
+    const runnerPerk = hasRunner && itemsTotal > 0 ? RUNNER_PERK : 0
+    const grandTotal =
+      itemsTotal > 0 ? Math.max(0, itemsTotal + DELIVERY_FEE - runnerPerk) : 0
     const perPersonAverage = itemsTotal > 0 ? grandTotal / memberCount : 0
     const savingsPerPerson = DELIVERY_FEE - splitDeliveryFee
 
@@ -590,6 +642,7 @@ export function CartProvider({ children }) {
       deliveryFee: DELIVERY_FEE,
       memberCount,
       splitDeliveryFee,
+      runnerPerk,
       perPersonAverage,
       grandTotal,
       soloFee: DELIVERY_FEE,
@@ -602,27 +655,53 @@ export function CartProvider({ children }) {
     if (!squad || !selectedRestaurant || bill.totalItemsCount === 0) return false
     const now = new Date()
     const totalDuration = STAGE_DURATION_SEC * (TOTAL_STAGES - 1)
+    const hostMember = squad.members.find((m) => m.isHost) || squad.members[0]
+
+    const orderMembers = squad.members.map((m) => {
+      const subtotal = m.items.reduce((s, i) => s + i.price * i.qty, 0)
+      const isRunner =
+        squad.runnerMemberId === m.id && squad.members.length > 1
+      const runnerDiscount = isRunner ? RUNNER_PERK : 0
+      const share = Math.max(
+        0,
+        subtotal + bill.splitDeliveryFee - runnerDiscount
+      )
+      return {
+        ...m,
+        subtotal,
+        isRunner,
+        runnerDiscount,
+        share,
+      }
+    })
 
     const nextOrder = {
       id: `ORD-${squad.code}`,
       squadCode: squad.code,
       restaurant: selectedRestaurant,
       dropPoint: squad.dropPoint,
+      hostName: hostMember?.name || 'Squad Host',
+      hostUpiId: squad.hostUpiId || 'campus.squad@okaxis',
+      runnerMemberId: squad.runnerMemberId,
+      paidMemberIds: hostMember ? [hostMember.id] : [],
       pickupSlot: formatPickupSlot(now),
       placedAt: now.toLocaleTimeString([], {
         hour: 'numeric',
         minute: '2-digit',
       }),
-      members: squad.members.map((m) => ({
-        ...m,
-        subtotal: m.items.reduce((s, i) => s + i.price * i.qty, 0),
-      })),
+      members: orderMembers,
       bill: { ...bill },
       stageIndex: 0,
       secondsRemaining: totalDuration,
       totalDuration,
       pickedUp: false,
     }
+
+    const totalSavedThisOrder =
+      bill.savingsPerPerson * bill.memberCount + bill.runnerPerk
+    const updatedSavings = totalCampusSavings + totalSavedThisOrder
+    setTotalCampusSavings(updatedSavings)
+    saveTotalSavings(updatedSavings)
 
     const placedCode = squad.code
     removeSquadSnapshot(placedCode)
@@ -635,8 +714,26 @@ export function CartProvider({ children }) {
       squadCode: placedCode,
       order: nextOrder,
     })
-    showToast('Squad order placed! Live tracking started.')
+    showToast('Squad order placed! Live tracking & UPI split ready.')
     return true
+  }
+
+  const toggleMemberPaid = (memberId) => {
+    setOrder((prev) => {
+      if (!prev) return prev
+      const currentPaid = prev.paidMemberIds || []
+      const alreadyPaid = currentPaid.includes(memberId)
+      const nextPaid = alreadyPaid
+        ? currentPaid.filter((id) => id !== memberId)
+        : [...currentPaid, memberId]
+      const next = { ...prev, paidMemberIds: nextPaid }
+      channelRef.current?.postMessage({
+        type: 'ORDER_UPDATE',
+        senderId: TAB_ID,
+        order: next,
+      })
+      return next
+    })
   }
 
   const markPickedUp = () => {
@@ -696,6 +793,10 @@ export function CartProvider({ children }) {
     resetOrder,
     leaveSquad,
     hasLiveSquad,
+    assignGateRunner,
+    updateHostUpi,
+    toggleMemberPaid,
+    totalCampusSavings,
   }
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

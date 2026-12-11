@@ -6,8 +6,8 @@ export default function Toast() {
   if (!toast) return null
 
   return (
-    <div className="fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[398px] z-50 animate-pop">
-      <div className="bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-xl flex items-center justify-between gap-2.5 border border-slate-800">
+    <div className="fixed bottom-20 left-1/2 -translate-x-1/2 md:left-auto md:right-6 md:bottom-6 md:translate-x-0 w-[calc(100%-32px)] max-w-[398px] z-50 animate-pop">
+      <div className="bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-2xl flex items-center justify-between gap-2.5 border border-slate-800">
         <div className="flex items-center gap-2.5 min-w-0">
           <CheckCircle2 className="w-4 h-4 text-[#FC8019] shrink-0" />
           <p className="text-xs font-medium leading-snug truncate">

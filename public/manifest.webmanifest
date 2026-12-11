@@ -1,0 +1,16 @@
+{
+  "name": "Swiggy Campus Squad",
+  "short_name": "Campus Squad",
+  "description": "Split hostel delivery fees, discover AI-curated budget meals, and track campus group orders.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F8F8FA",
+  "theme_color": "#FC8019",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

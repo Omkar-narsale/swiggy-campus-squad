@@ -8,7 +8,7 @@
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Groq](https://img.shields.io/badge/Groq-Llama_3.1_8B-F55036?style=for-the-badge)](https://groq.com/)
-[![Mobile First](https://img.shields.io/badge/Mobile_First-390px–430px-FC8019?style=for-the-badge)](#)
+[![Responsive Web App](https://img.shields.io/badge/Responsive_Web_App-Desktop_+_Mobile-FC8019?style=for-the-badge)](#)
 
 [**Live Demo (GitHub Pages)**](https://omkar-narsale.github.io/swiggy-campus-squad/) · [**60s Demo Script**](#-60-second-hackathon-demo-script) · [**Setup Guide**](#-local-setup)
 
@@ -22,10 +22,11 @@ College students ordering solo from hostels pay a flat **₹40 delivery fee** on
 
 | Feature | Tab | What It Solves |
 | :--- | :--- | :--- |
-| **Hostel Group Cart** | `Squad` | Generate a 6-char squad code, let friends add items to one shared cart, and split the ₹40 delivery fee equally (**save ₹30/person** in a 4-person squad). |
+| **Hostel Group Cart & Gate Runner** | `Squad` | Generate a 6-char squad code, let friends add items to one shared cart, assign a **Gate Runner** for an instant **₹10 perk**, and split the ₹40 delivery fee equally. |
 | **Live Multi-Tab Sync + QR Invite** | `Squad` | Share a QR code, WhatsApp invite, or `?code=` deep-link and sync items & placed orders live across tabs with zero backend via `BroadcastChannel` + `localStorage`. |
+| **1-Tap UPI Split & Settle-Up** | `Track` | Generate per-member `upi://pay` QR codes & app deep-links, track **Paid / Pending** status live, and ping friends on WhatsApp. |
 | **AI Budget Meal Finder** | `Budget AI` | Set a budget (`₹80–₹400`), pick mood chips (`Spicy`, `Healthy`, `Late-night`, `Filling`, `Sweet`), toggle Veg-Only, and get 3 budget-validated combos via **Groq Llama 3.1 8B Instant** (with zero-failure local fallback). |
-| **Campus Drop Tracker** | `Track` | Live 4-stage order timeline (`Placed → Preparing → Out for Delivery → Arrived at Drop Point`) auto-advancing every 5s with a countdown ETA, pickup slot, and **Picked up** confirmation. |
+| **Campus Drop Tracker & Savings Vault** | `Track` | Live 4-stage order timeline (`Placed → Preparing → Out for Delivery → Arrived at Drop Point`) auto-advancing every 5s plus persistent Campus Savings Vault. |
 
 ---
 
@@ -83,8 +84,8 @@ sequenceDiagram
    > *"I tap Invite to show a scannable QR code, WhatsApp share link, or open a 2nd browser tab with `?code=` where carts sync live in real time — or tap Simulate 3 Friends Joining. Aarav, Priya, and Rohan appear with their items grouped by member. Immediately, the green banner shows: Each of you saved ₹30 vs ordering solo because the ₹40 fee splits to ₹10 each."*
 3. **0:22–0:38 — AI Budget Meal Finder (`Budget AI` tab)**
    > *"Not sure what fits your pocket? In Budget AI, I slide my budget to ₹180, tap Spicy and Late-night, and hit Find 3 Combos. Groq Llama 3.1 (or our instant local fallback) returns 3 validated combos under ₹180 with one-line reasons and an Add to Squad Cart button."*
-4. **0:38–0:60 — Place Order & Drop Point Tracker (`Track` tab)**
-   > *"Back in Squad, I tap Place Squad Order. We land on the Campus Drop Point Tracker showing Hostel Gate B, our pickup slot, and live 5-second stage updates from Placed → Preparing → Out for Delivery → Arrived at Hostel Gate B. Once arrived, tapping Picked up completes the squad order!"*
+4. **0:38–0:60 — Place Order, UPI Settle-Up & Drop Point Tracker (`Track` tab)**
+   > *"Back in Squad, I assign a Gate Runner for ₹10 off and tap Place Squad Order. We land on the Campus Drop Point Tracker showing Hostel Gate B, our pickup slot, live 5-second stage updates, and a UPI Settle-Up card where friends can scan a QR or open GPay/PhonePe to pay their exact share. Once arrived, tapping Picked up completes the squad order!"*
 
 </details>
 
@@ -105,14 +106,16 @@ sequenceDiagram
 
 ```text
 .github/workflows/deploy.yml  # Auto-deploy to GitHub Pages on push to main
+public/manifest.webmanifest       # PWA-ready web app manifest
 src/
 ├── components/
 │   ├── InviteModal.jsx       # QR code, WhatsApp share & 2nd-tab live sync launcher
-│   ├── Layout.jsx            # Mobile-first 430px shell, header & bottom tab bar
+│   ├── Layout.jsx            # Responsive Web App shell (desktop sidebar + mobile bottom tabs)
 │   ├── Toast.jsx             # Floating toast notifications
+│   ├── UpiSettleModal.jsx    # Per-member UPI QR code & app deep-link settle modal
 │   └── VegBadge.jsx          # FSSAI Veg / Non-Veg indicator
 ├── context/
-│   └── CartContext.jsx       # Squad state, BroadcastChannel sync, split-fee math & order timer
+│   └── CartContext.jsx       # Squad state, BroadcastChannel sync, Gate Runner, UPI split & order timer
 ├── data/
 │   └── restaurants.json      # 6 campus restaurants with tagged menu items
 ├── lib/
