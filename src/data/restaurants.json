@@ -3,6 +3,7 @@
     "id": "chai-point",
     "name": "Chai Point",
     "cuisine": "Tea, Snacks & Bakery",
+    "category": "Chai & Bakery",
     "rating": 4.5,
     "deliveryTime": "18 mins",
     "distance": "0.4 km",
@@ -14,6 +15,9 @@
         "price": 65,
         "isVeg": true,
         "tags": ["late-night", "sweet"],
+        "allergens": ["dairy"],
+        "spiceLevel": "low",
+        "proteinGrams": 4,
         "description": "Strong brewed Assam tea with crushed ginger and cardamom."
       },
       {
@@ -22,6 +26,9 @@
         "price": 55,
         "isVeg": true,
         "tags": ["sweet", "late-night"],
+        "allergens": ["dairy", "gluten"],
+        "spiceLevel": "none",
+        "proteinGrams": 5,
         "description": "Soft toasted pav slathered with Amul butter and fruit jam."
       },
       {
@@ -30,6 +37,9 @@
         "price": 50,
         "isVeg": true,
         "tags": ["spicy", "late-night", "filling"],
+        "allergens": ["gluten"],
+        "spiceLevel": "medium",
+        "proteinGrams": 6,
         "description": "Crispy flaky pastry stuffed with spiced potatoes and peas."
       },
       {
@@ -38,6 +48,9 @@
         "price": 95,
         "isVeg": false,
         "tags": ["spicy", "filling"],
+        "allergens": ["gluten", "egg"],
+        "spiceLevel": "medium",
+        "proteinGrams": 14,
         "description": "Golden puff pastry packed with peppery minced chicken."
       },
       {
@@ -46,6 +59,9 @@
         "price": 75,
         "isVeg": true,
         "tags": ["healthy", "sweet"],
+        "allergens": [],
+        "spiceLevel": "none",
+        "proteinGrams": 0,
         "description": "Light soothing brew with organic honey and zesty lemon."
       },
       {
@@ -54,6 +70,9 @@
         "price": 85,
         "isVeg": true,
         "tags": ["sweet", "filling"],
+        "allergens": ["nuts", "dairy", "gluten"],
+        "spiceLevel": "none",
+        "proteinGrams": 5,
         "description": "Warm moist tea-time cake loaded with roasted walnuts."
       }
     ]
@@ -62,6 +81,7 @@
     "id": "biryani-blues",
     "name": "Biryani Blues",
     "cuisine": "Hyderabadi, Mughlai",
+    "category": "Biryani & Bowls",
     "rating": 4.4,
     "deliveryTime": "25 mins",
     "distance": "0.9 km",
@@ -73,6 +93,9 @@
         "price": 179,
         "isVeg": false,
         "tags": ["spicy", "filling", "late-night"],
+        "allergens": ["dairy"],
+        "spiceLevel": "high",
+        "proteinGrams": 24,
         "description": "Long-grain basmati slow-cooked with marinated chicken and mirchi ka salan."
       },
       {
@@ -81,6 +104,9 @@
         "price": 165,
         "isVeg": true,
         "tags": ["spicy", "filling"],
+        "allergens": ["dairy"],
+        "spiceLevel": "high",
+        "proteinGrams": 18,
         "description": "Crispy spiced paneer tossed over aromatic saffron biryani rice."
       },
       {
@@ -89,6 +115,9 @@
         "price": 149,
         "isVeg": false,
         "tags": ["spicy", "filling", "late-night"],
+        "allergens": ["egg", "dairy"],
+        "spiceLevel": "medium",
+        "proteinGrams": 19,
         "description": "Two boiled masala eggs layered with fragrant dum rice and raita."
       },
       {
@@ -97,6 +126,9 @@
         "price": 135,
         "isVeg": true,
         "tags": ["filling", "spicy"],
+        "allergens": ["dairy"],
+        "spiceLevel": "medium",
+        "proteinGrams": 9,
         "description": "Garden vegetables simmered in royal spices with burani raita."
       },
       {
@@ -105,6 +137,9 @@
         "price": 79,
         "isVeg": true,
         "tags": ["sweet", "late-night"],
+        "allergens": ["dairy", "nuts", "gluten"],
+        "spiceLevel": "none",
+        "proteinGrams": 4,
         "description": "Classic Hyderabadi bread pudding soaked in saffron rabri."
       },
       {
@@ -113,6 +148,9 @@
         "price": 195,
         "isVeg": false,
         "tags": ["spicy", "healthy"],
+        "allergens": [],
+        "spiceLevel": "medium",
+        "proteinGrams": 28,
         "description": "Char-grilled spiced chicken skewers served with mint chutney."
       }
     ]
@@ -121,6 +159,7 @@
     "id": "burger-hub",
     "name": "Burger Hub",
     "cuisine": "Burgers, Fries & Shakes",
+    "category": "Burgers & Fries",
     "rating": 4.3,
     "deliveryTime": "20 mins",
     "distance": "0.6 km",
@@ -132,6 +171,9 @@
         "price": 69,
         "isVeg": true,
         "tags": ["filling", "late-night"],
+        "allergens": ["gluten"],
+        "spiceLevel": "low",
+        "proteinGrams": 7,
         "description": "Crunchy herb potato patty with tangy tandoori mayo."
       },
       {
@@ -140,6 +182,9 @@
         "price": 145,
         "isVeg": false,
         "tags": ["spicy", "filling", "late-night"],
+        "allergens": ["gluten", "egg"],
+        "spiceLevel": "high",
+        "proteinGrams": 22,
         "description": "Juicy fried chicken fillet glazed in hot peri-peri sauce."
       },
       {
@@ -148,6 +193,9 @@
         "price": 139,
         "isVeg": true,
         "tags": ["filling", "late-night"],
+        "allergens": ["dairy", "gluten"],
+        "spiceLevel": "low",
+        "proteinGrams": 16,
         "description": "Spiced cottage cheese slab topped with molten cheddar."
       },
       {
@@ -156,6 +204,9 @@
         "price": 79,
         "isVeg": true,
         "tags": ["spicy", "late-night"],
+        "allergens": [],
+        "spiceLevel": "medium",
+        "proteinGrams": 4,
         "description": "Golden fries dusted with chatpata masala and chilli flakes."
       },
       {
@@ -164,6 +215,9 @@
         "price": 115,
         "isVeg": true,
         "tags": ["sweet", "late-night"],
+        "allergens": ["dairy", "gluten"],
+        "spiceLevel": "none",
+        "proteinGrams": 6,
         "description": "Rich chocolate shake blended with crushed Oreo and brownie chunks."
       }
     ]
@@ -172,6 +226,7 @@
     "id": "south-spice",
     "name": "South Spice",
     "cuisine": "South Indian, Tiffins",
+    "category": "South Indian",
     "rating": 4.6,
     "deliveryTime": "16 mins",
     "distance": "0.3 km",
@@ -183,6 +238,9 @@
         "price": 99,
         "isVeg": true,
         "tags": ["spicy", "filling"],
+        "allergens": ["dairy"],
+        "spiceLevel": "high",
+        "proteinGrams": 8,
         "description": "Crisp dosa lined with spicy red garlic chutney and potato palya."
       },
       {
@@ -191,6 +249,9 @@
         "price": 65,
         "isVeg": true,
         "tags": ["healthy", "filling"],
+        "allergens": [],
+        "spiceLevel": "low",
+        "proteinGrams": 9,
         "description": "Two fluffy idlis and one medu vada with hot sambar & coconut chutney."
       },
       {
@@ -199,6 +260,9 @@
         "price": 85,
         "isVeg": true,
         "tags": ["spicy", "healthy"],
+        "allergens": ["dairy"],
+        "spiceLevel": "medium",
+        "proteinGrams": 8,
         "description": "Mini idlis tossed in roasted gunpowder podi and pure cow ghee."
       },
       {
@@ -207,6 +271,9 @@
         "price": 185,
         "isVeg": false,
         "tags": ["spicy", "filling"],
+        "allergens": ["gluten"],
+        "spiceLevel": "high",
+        "proteinGrams": 26,
         "description": "Flaky Malabar parottas paired with Tellicherry black pepper chicken."
       },
       {
@@ -215,6 +282,9 @@
         "price": 55,
         "isVeg": true,
         "tags": ["sweet", "late-night"],
+        "allergens": ["dairy"],
+        "spiceLevel": "none",
+        "proteinGrams": 3,
         "description": "Authentic Kumbakonam degree filter coffee with frothy milk."
       },
       {
@@ -223,6 +293,9 @@
         "price": 75,
         "isVeg": true,
         "tags": ["sweet", "healthy"],
+        "allergens": ["dairy", "nuts", "gluten"],
+        "spiceLevel": "none",
+        "proteinGrams": 6,
         "description": "Warm ghee-roasted rava kesari balanced with nutritious ragi drink."
       }
     ]
@@ -231,6 +304,7 @@
     "id": "maggi-junction",
     "name": "Maggi Junction",
     "cuisine": "Hostel Cravings, Momos & Rolls",
+    "category": "Late-Night Maggi & Rolls",
     "rating": 4.4,
     "deliveryTime": "15 mins",
     "distance": "0.2 km",
@@ -242,6 +316,9 @@
         "price": 75,
         "isVeg": true,
         "tags": ["spicy", "late-night", "filling"],
+        "allergens": ["dairy", "gluten"],
+        "spiceLevel": "medium",
+        "proteinGrams": 9,
         "description": "Classic hostel Maggi upgraded with butter tadka, chillies, and cheese."
       },
       {
@@ -250,6 +327,9 @@
         "price": 95,
         "isVeg": false,
         "tags": ["spicy", "late-night", "filling"],
+        "allergens": ["egg", "gluten"],
+        "spiceLevel": "medium",
+        "proteinGrams": 16,
         "description": "Street-style masala Maggi loaded with spiced scrambled eggs."
       },
       {
@@ -258,6 +338,9 @@
         "price": 105,
         "isVeg": false,
         "tags": ["spicy", "late-night"],
+        "allergens": ["gluten"],
+        "spiceLevel": "high",
+        "proteinGrams": 18,
         "description": "Juicy minced chicken dumplings served with fiery red garlic chutney."
       },
       {
@@ -266,6 +349,9 @@
         "price": 125,
         "isVeg": true,
         "tags": ["spicy", "filling", "late-night"],
+        "allergens": ["dairy", "gluten"],
+        "spiceLevel": "medium",
+        "proteinGrams": 17,
         "description": "Charred paneer tikka wrapped in flaky lachha paratha with mint sauce."
       },
       {
@@ -274,6 +360,9 @@
         "price": 65,
         "isVeg": true,
         "tags": ["sweet", "late-night"],
+        "allergens": ["dairy"],
+        "spiceLevel": "none",
+        "proteinGrams": 6,
         "description": "Icy chocolate-malt fuel for all-nighter assignment sprints."
       },
       {
@@ -282,6 +371,9 @@
         "price": 110,
         "isVeg": true,
         "tags": ["spicy", "filling", "late-night"],
+        "allergens": ["gluten"],
+        "spiceLevel": "high",
+        "proteinGrams": 8,
         "description": "Wok-tossed noodles with crunchy veggies and burnt garlic."
       }
     ]
@@ -290,6 +382,7 @@
     "id": "healthy-bowl",
     "name": "Healthy Bowl",
     "cuisine": "Salads, Protein Bowls & Smoothies",
+    "category": "Healthy & Protein",
     "rating": 4.7,
     "deliveryTime": "22 mins",
     "distance": "0.8 km",
@@ -301,6 +394,9 @@
         "price": 225,
         "isVeg": false,
         "tags": ["healthy", "filling"],
+        "allergens": [],
+        "spiceLevel": "low",
+        "proteinGrams": 35,
         "description": "35g protein grilled chicken breast over quinoa, roasted veggies & pesto."
       },
       {
@@ -309,6 +405,9 @@
         "price": 185,
         "isVeg": true,
         "tags": ["healthy", "spicy", "filling"],
+        "allergens": ["dairy"],
+        "spiceLevel": "medium",
+        "proteinGrams": 24,
         "description": "Char-grilled paneer cubes, chickpeas, corn, and zesty lime dressing."
       },
       {
@@ -317,6 +416,9 @@
         "price": 139,
         "isVeg": true,
         "tags": ["healthy", "filling"],
+        "allergens": [],
+        "spiceLevel": "low",
+        "proteinGrams": 16,
         "description": "Homestyle low-oil Punjabi rajma served with brown basmati rice and salad."
       },
       {
@@ -325,6 +427,9 @@
         "price": 115,
         "isVeg": true,
         "tags": ["healthy", "sweet"],
+        "allergens": ["nuts"],
+        "spiceLevel": "none",
+        "proteinGrams": 15,
         "description": "Creamy oat-milk smoothie with roasted peanut butter and chia seeds."
       },
       {
@@ -333,6 +438,9 @@
         "price": 149,
         "isVeg": false,
         "tags": ["healthy", "filling"],
+        "allergens": ["egg", "gluten"],
+        "spiceLevel": "low",
+        "proteinGrams": 19,
         "description": "Multigrain sourdough topped with smashed avocado and 2 peppered eggs."
       },
       {
@@ -341,6 +449,9 @@
         "price": 95,
         "isVeg": true,
         "tags": ["healthy", "sweet"],
+        "allergens": [],
+        "spiceLevel": "none",
+        "proteinGrams": 8,
         "description": "Guilt-free cocoa chia pudding topped with fresh seasonal berries."
       }
     ]

@@ -1,84 +1,132 @@
 import {
-  Flame,
+  Award,
+  Bell,
+  KeyRound,
+  LayoutDashboard,
   MapPin,
   Sparkles,
-  Truck,
+  Store,
+  User,
   Users,
-  Wallet,
 } from 'lucide-react'
+import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { formatRupees } from '../lib/utils'
 import Toast from './Toast'
 
 export default function Layout() {
-  const { squad, bill, order, totalCampusSavings } = useCart()
+  const {
+    campuses,
+    activeCampus,
+    setCampusId,
+    catalogSource,
+    squad,
+    bill,
+    order,
+    loyalty,
+    notifications,
+    unreadNotifications,
+    markNotificationsRead,
+  } = useCart()
   const location = useLocation()
+  const [showNotifs, setShowNotifs] = useState(false)
 
   const navItems = [
     {
-      to: '/squad',
-      label: 'Squad',
-      subtitle: 'Group Cart & Split',
+      to: '/',
+      label: 'Dashboard',
+      mobileLabel: 'Home',
+      subtitle: 'Ecosystem & Impact',
+      icon: LayoutDashboard,
+      badge: null,
+    },
+    {
+      to: '/megabatch',
+      label: 'MegaBatch',
+      mobileLabel: 'MegaBatch',
+      subtitle: 'Group Cart & Loyalty',
       icon: Users,
       badge: bill.totalItemsCount > 0 ? bill.totalItemsCount : null,
     },
     {
-      to: '/budget-ai',
-      label: 'Budget AI',
-      subtitle: 'Groq Meal Finder',
+      to: '/budget-basket',
+      label: 'AI Budget Basket',
+      mobileLabel: 'AI Basket',
+      subtitle: 'Smart Meal Planner',
       icon: Sparkles,
       badge: null,
     },
     {
-      to: '/track',
-      label: 'Track',
-      subtitle: 'Live Gate Drop',
-      icon: Truck,
-      badge: order && !order.pickedUp ? 'LIVE' : null,
+      to: '/demand-exchange',
+      label: 'Demand Exchange',
+      mobileLabel: 'Demand',
+      subtitle: 'Deals & Partner BI',
+      icon: Store,
+      badge: null,
+    },
+    {
+      to: '/pickup',
+      label: 'Smart Pickup',
+      mobileLabel: 'Pickup',
+      subtitle: 'OTP Handover',
+      icon: KeyRound,
+      badge: order && order.pickupStatus === 'ready' ? 'OTP' : null,
     },
   ]
 
   const pageTitleMap = {
-    '/squad': 'Hostel Group Cart',
-    '/budget-ai': 'AI Budget Meal Finder',
-    '/track': 'Campus Drop Point Tracker',
+    '/': 'Ecosystem Dashboard',
+    '/megabatch': 'Smart Campus MegaBatch',
+    '/budget-basket': 'AI Budget Basket',
+    '/demand-exchange': 'Campus Demand Exchange',
+    '/pickup': 'Smart Campus Pickup',
   }
   const currentTitle = pageTitleMap[location.pathname] || 'Swiggy Campus Squad'
 
+  const handleToggleNotifs = () => {
+    setShowNotifs((prev) => {
+      const next = !prev
+      if (next && unreadNotifications > 0) {
+        markNotificationsRead()
+      }
+      return next
+    })
+  }
+
   return (
-    <div className="min-h-screen bg-[#F4F5F7] flex">
-      {/* Desktop Left Sidebar Navigation (hidden on mobile < md) */}
-      <aside className="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200/80 z-30">
-        <div className="p-5 border-b border-slate-100">
+    <div className="min-h-screen bg-[#F6F5F2] flex text-[#1C1E26]">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-stone-200/80 z-30">
+        <div className="px-5 py-4 border-b border-stone-100">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FC8019] to-[#E26B09] flex items-center justify-center shadow-md shadow-orange-200/80 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#FC8019] flex items-center justify-center shadow-xs shrink-0">
               <span className="text-white font-extrabold text-xl leading-none">
                 S
               </span>
             </div>
             <div className="min-w-0">
-              <h1 className="text-base font-extrabold tracking-tight text-slate-900 truncate">
-                Swiggy Campus
+              <h1 className="text-sm font-extrabold tracking-tight text-[#1C1E26] truncate">
+                Swiggy Campus Squad
               </h1>
-              <p className="text-[11px] font-semibold text-[#FC8019] flex items-center gap-1">
-                <Flame className="w-3 h-3" /> Squad Web App
+              <p className="text-[11px] font-medium text-stone-500 truncate">
+                Food for Thought 2.0
               </p>
             </div>
           </div>
         </div>
 
-        {/* Nav Links */}
-        <nav className="flex-1 p-3.5 space-y-1.5" aria-label="Sidebar navigation">
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Sidebar navigation">
           {navItems.map(({ to, label, subtitle, icon: Icon, badge }) => (
             <NavLink
               key={to}
               to={to}
+              end={to === '/'}
               className={({ isActive }) =>
-                `flex items-center justify-between px-3.5 py-3 rounded-2xl transition-all btn-press ${
+                `flex items-center justify-between px-3 py-2.5 rounded-xl transition-all btn-press ${
                   isActive
-                    ? 'bg-[#FFF3E8] text-[#FC8019] shadow-xs border border-orange-200/70'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'bg-[#FFF4EC] text-[#FC8019] border border-orange-200/70'
+                    : 'text-stone-600 hover:bg-stone-50 hover:text-[#1C1E26]'
                 }`
               }
             >
@@ -86,30 +134,27 @@ export default function Layout() {
                 <>
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                         isActive
                           ? 'bg-[#FC8019] text-white'
-                          : 'bg-slate-100 text-slate-600'
+                          : 'bg-stone-100 text-stone-600'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold leading-tight truncate">
+                      <p className="text-xs font-bold leading-tight truncate">
                         {label}
                       </p>
-                      <p className="text-[11px] text-slate-400 font-medium truncate">
+                      <p className="text-[10px] text-stone-400 font-medium truncate">
                         {subtitle}
                       </p>
                     </div>
                   </div>
-
                   {badge && (
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white shrink-0 ${
-                        badge === 'LIVE'
-                          ? 'bg-emerald-500 animate-pulse'
-                          : 'bg-[#FC8019]'
+                        badge === 'OTP' ? 'bg-emerald-600' : 'bg-[#FC8019]'
                       }`}
                     >
                       {badge}
@@ -121,115 +166,181 @@ export default function Layout() {
           ))}
         </nav>
 
-        {/* Sidebar Widgets */}
-        <div className="p-4 space-y-3 border-t border-slate-100">
+        {/* Sidebar Footer: Active Squad + Loyalty + Honest Data Source */}
+        <div className="p-3.5 space-y-2.5 border-t border-stone-100">
           {squad && (
-            <div className="rounded-2xl bg-slate-900 text-white p-3.5 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-orange-300">
-                  Active Squad
-                </span>
-                <span className="text-xs font-extrabold tracking-widest bg-white/10 px-2 py-0.5 rounded-lg">
-                  {squad.code}
-                </span>
+            <div className="rounded-xl bg-[#1C1E26] text-white p-3 space-y-1">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                <span>Active MegaBatch</span>
+                <span>{squad.code}</span>
               </div>
               <p className="text-xs font-bold truncate">{squad.dropPoint}</p>
-              <p className="text-[11px] text-slate-300">
-                {squad.members.length}{' '}
-                {squad.members.length === 1 ? 'member' : 'members'} • ₹
-                {formatRupees(bill.grandTotal)}
+              <p className="text-[11px] text-stone-300">
+                {squad.members.length} members • ₹{formatRupees(bill.grandTotal)}
               </p>
             </div>
           )}
 
-          <div className="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/70 p-3.5">
-            <div className="flex items-center gap-2 text-emerald-700">
-              <Wallet className="w-4 h-4 shrink-0" />
-              <span className="text-[11px] font-extrabold uppercase tracking-wide">
-                Campus Savings Vault
-              </span>
+          <div className="rounded-xl bg-[#FAF9F7] border border-stone-200/80 p-3 flex items-center justify-between">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500 flex items-center gap-1">
+                <Award className="w-3 h-3 text-[#FC8019]" /> Campus Rewards
+              </p>
+              <p className="text-sm font-extrabold text-[#1C1E26] mt-0.5">
+                {loyalty.points} pts
+              </p>
             </div>
-            <p className="text-lg font-extrabold text-emerald-900 mt-1">
-              ₹{formatRupees(totalCampusSavings)}
-            </p>
-            <p className="text-[11px] text-emerald-700/90">
-              Saved across campus squad orders
-            </p>
+            <div className="text-right">
+              <p className="text-[10px] font-bold uppercase text-stone-400">
+                Saved
+              </p>
+              <p className="text-xs font-extrabold text-emerald-700">
+                ₹{formatRupees(loyalty.totalSavings)}
+              </p>
+            </div>
+          </div>
+
+          <div className="px-2.5 py-1.5 rounded-lg bg-stone-100 text-[10px] font-semibold text-stone-600 flex items-center gap-1.5">
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                catalogSource.isLiveMcp ? 'bg-emerald-500' : 'bg-amber-500'
+              }`}
+            />
+            <span className="truncate">{catalogSource.label}</span>
           </div>
         </div>
       </aside>
 
-      {/* Main Content Wrapper */}
+      {/* Main Column */}
       <div className="flex-1 md:pl-64 lg:pl-72 flex flex-col min-w-0">
-        {/* Top Bar (Mobile + Desktop) */}
-        <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-4 md:px-8 py-3">
-          <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
-            {/* Mobile Logo + Title */}
+        {/* Top Header */}
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-stone-200/80 px-4 md:px-8 py-2.5">
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-[#FC8019] to-[#E26B09] flex items-center justify-center shadow-sm shadow-orange-200 shrink-0">
-                <span className="text-white font-extrabold text-lg leading-none">
+              <div className="md:hidden w-8 h-8 rounded-lg bg-[#FC8019] flex items-center justify-center shrink-0">
+                <span className="text-white font-extrabold text-base leading-none">
                   S
                 </span>
               </div>
               <div className="min-w-0">
-                <h2 className="text-sm md:text-base font-extrabold tracking-tight text-slate-900 truncate">
-                  <span className="md:hidden">Swiggy Campus Squad</span>
-                  <span className="hidden md:inline">{currentTitle}</span>
+                <h2 className="text-sm md:text-base font-extrabold tracking-tight text-[#1C1E26] truncate">
+                  {currentTitle}
                 </h2>
-                <div className="flex items-center gap-1 text-[11px] text-slate-500 font-medium truncate">
+                <div className="flex items-center gap-1 text-[11px] text-stone-500 font-medium">
                   <MapPin className="w-3 h-3 text-[#FC8019] shrink-0" />
-                  <span className="truncate">
-                    {squad
-                      ? `${squad.dropPoint} • Code ${squad.code}`
-                      : 'Campus Hostel & Library Zone'}
-                  </span>
+                  <select
+                    aria-label="Select campus"
+                    value={activeCampus.id}
+                    onChange={(e) => setCampusId(e.target.value)}
+                    className="bg-transparent font-semibold text-stone-700 focus:outline-none cursor-pointer truncate max-w-[170px] sm:max-w-none"
+                  >
+                    {campuses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>
 
-            {/* Right Status Pills */}
-            <div className="flex items-center gap-2 shrink-0">
-              {totalCampusSavings > 0 && (
-                <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200/70">
-                  Saved ₹{formatRupees(totalCampusSavings)}
-                </span>
-              )}
-              {squad ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF3E8] text-[#FC8019] text-[11px] font-bold border border-orange-200/60">
-                  <Users className="w-3 h-3" />
-                  {squad.members.length} in Squad
-                </span>
-              ) : (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
-                  ₹40 Split Fee
-                </span>
+            {/* Right Controls: MCP pill, Notifications, Profile */}
+            <div className="flex items-center gap-2 shrink-0 relative">
+              <span
+                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                  catalogSource.isLiveMcp
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    catalogSource.isLiveMcp ? 'bg-emerald-500' : 'bg-amber-500'
+                  }`}
+                />
+                {catalogSource.isLiveMcp ? 'Swiggy MCP Live' : 'Demo Prototype'}
+              </span>
+
+              <button
+                type="button"
+                onClick={handleToggleNotifs}
+                aria-label="Toggle notifications"
+                className="relative p-2 rounded-xl bg-stone-100 hover:bg-stone-200/70 text-stone-700 btn-press"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadNotifications > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#FC8019] text-white text-[9px] font-extrabold flex items-center justify-center">
+                    {unreadNotifications}
+                  </span>
+                )}
+              </button>
+
+              <div className="hidden sm:flex items-center gap-1.5 pl-2 pr-2.5 py-1 rounded-xl bg-stone-100 text-xs font-bold text-[#1C1E26]">
+                <User className="w-3.5 h-3.5 text-[#FC8019]" />
+                <span>Omkar</span>
+              </div>
+
+              {/* Notifications Popover */}
+              {showNotifs && (
+                <div className="absolute right-0 top-12 w-72 sm:w-80 bg-white rounded-2xl shadow-xl border border-stone-200 p-3 z-50 animate-pop space-y-2">
+                  <div className="flex items-center justify-between pb-1.5 border-b border-stone-100">
+                    <span className="text-xs font-extrabold text-[#1C1E26]">
+                      Campus Notifications
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowNotifs(false)}
+                      className="text-[11px] font-semibold text-stone-400 hover:text-stone-700"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="max-h-60 overflow-y-auto divide-y divide-stone-100">
+                    {notifications.map((n) => (
+                      <div key={n.id} className="py-2 first:pt-0 last:pb-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-bold text-[#1C1E26]">
+                            {n.title}
+                          </p>
+                          <span className="text-[10px] text-stone-400 shrink-0">
+                            {n.time}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-stone-500 mt-0.5">
+                          {n.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           </div>
         </header>
 
-        {/* Scrollable Workspace */}
-        <main className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-8 pt-4 md:pt-6 pb-24 md:pb-10">
+        {/* Main Workspace */}
+        <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 md:px-8 pt-4 md:pt-6 pb-24 md:pb-10">
           <Outlet />
         </main>
 
         <Toast />
 
-        {/* Mobile Bottom Tab Bar (hidden on md+ where sidebar is shown) */}
+        {/* Mobile Bottom Tab Bar (5 Clean Modules) */}
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-3 py-1.5"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-1.5 py-1.5"
         >
-          <div className="max-w-[430px] mx-auto grid grid-cols-3 gap-1">
-            {navItems.map(({ to, label, icon: Icon, badge }) => (
+          <div className="grid grid-cols-5 gap-0.5">
+            {navItems.map(({ to, mobileLabel, icon: Icon, badge }) => (
               <NavLink
                 key={to}
                 to={to}
+                end={to === '/'}
                 className={({ isActive }) =>
                   `relative flex flex-col items-center justify-center py-1.5 rounded-xl transition-all btn-press ${
                     isActive
-                      ? 'text-[#FC8019] bg-[#FFF3E8]'
-                      : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+                      ? 'text-[#FC8019] bg-[#FFF4EC]'
+                      : 'text-stone-500 hover:text-[#1C1E26]'
                   }`
                 }
               >
@@ -237,16 +348,14 @@ export default function Layout() {
                   <>
                     <div className="relative">
                       <Icon
-                        className={`w-5 h-5 transition-transform ${
-                          isActive ? 'scale-105 stroke-[2.4]' : 'stroke-[1.9]'
+                        className={`w-4 h-4 ${
+                          isActive ? 'stroke-[2.4]' : 'stroke-[1.9]'
                         }`}
                       />
                       {badge && (
                         <span
-                          className={`absolute -top-1.5 -right-3 px-1.5 min-w-[18px] h-[16px] rounded-full text-[9px] font-extrabold flex items-center justify-center text-white shadow-sm ${
-                            badge === 'LIVE'
-                              ? 'bg-emerald-500 animate-pulse'
-                              : 'bg-[#FC8019]'
+                          className={`absolute -top-1.5 -right-2.5 px-1 min-w-[15px] h-[14px] rounded-full text-[8px] font-extrabold flex items-center justify-center text-white ${
+                            badge === 'OTP' ? 'bg-emerald-600' : 'bg-[#FC8019]'
                           }`}
                         >
                           {badge}
@@ -254,11 +363,11 @@ export default function Layout() {
                       )}
                     </div>
                     <span
-                      className={`text-[11px] mt-0.5 ${
+                      className={`text-[10px] mt-0.5 truncate max-w-full px-0.5 ${
                         isActive ? 'font-bold' : 'font-medium'
                       }`}
                     >
-                      {label}
+                      {mobileLabel}
                     </span>
                   </>
                 )}

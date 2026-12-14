@@ -15,7 +15,7 @@ export default function InviteModal({
 
   const baseUrl = `${window.location.origin}${import.meta.env.BASE_URL}`
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`
-  const inviteUrl = `${normalizedBase}squad?code=${encodeURIComponent(squad.code)}`
+  const inviteUrl = `${normalizedBase}megabatch?code=${encodeURIComponent(squad.code)}`
 
   const whatsappText = `Join my Swiggy Campus Squad from ${restaurantName || 'Campus'}! Drop: ${squad.dropPoint}. Code: ${squad.code} — split the ₹40 delivery fee! ${inviteUrl}`
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`
